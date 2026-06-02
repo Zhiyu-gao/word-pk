@@ -1,0 +1,167 @@
+import React, { useState } from 'react';
+import { User, Lock, Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { useGame } from '../context/GameContext';
+import { authApi } from '../services/api';
+
+interface AuthProps {
+  onNavigate: (page: string) => void;
+}
+
+type AuthMode = 'login' | 'register';
+
+const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const { setUser } = useGame();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!email || !password) {
+      setError('请填写邮箱和密码');
+      return;
+    }
+
+    if (mode === 'register' && !nickname) {
+      setError('请填写昵称');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let response;
+      if (mode === 'login') {
+        response = await authApi.login({ email, password });
+      } else {
+        response = await authApi.register({ email, password, nickname });
+      }
+
+      if (response.success) {
+        localStorage.setItem('token', response.data.access_token);
+        setUser(response.data.user);
+        onNavigate('home');
+      } else {
+        setError('登录失败');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.detail || '网络错误或服务器问题');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center py-8 px-4">
+      <div className="card max-w-md w-full animate-bounce-in">
+        <button
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-4 transition-colors"
+        >
+          <ArrowLeft size={20} />
+          <span>返回首页</span>
+        </button>
+
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <User className="text-white" size={32} />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            {mode === 'login' ? '欢迎回来' : '注册账号'}
+          </h1>
+          <p className="text-gray-500 mt-1">
+            {mode === 'login' ? '请登录您的账号' : '创建一个新账号'}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'register' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">昵称</label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                <input
+                  type="text"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="请输入昵称"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="请输入邮箱"
+                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">密码</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="请输入密码"
+                className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-red-500 text-sm text-center bg-red-50 p-3 rounded-xl">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold rounded-xl hover:from-primary-600 hover:to-primary-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? '加载中...' : (mode === 'login' ? '登录' : '注册')}
+          </button>
+        </form>
+
+        <div className="mt-6 text-center">
+          <span className="text-gray-500">
+            {mode === 'login' ? '还没有账号？' : '已有账号？'}
+          </span>
+          <button
+            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+            className="ml-2 text-primary-600 font-semibold hover:text-primary-700 transition-colors"
+          >
+            {mode === 'login' ? '立即注册' : '立即登录'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Auth;

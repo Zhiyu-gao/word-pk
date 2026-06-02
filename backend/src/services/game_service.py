@@ -1,0 +1,177 @@
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+from datetime import datetime
+from uuid import uuid4
+from ..models.user import User
+from ..models.word import Word
+from ..models.game_record import GameRecord
+from ..schemas.game import GameStartRequest, GameAnswerRequest, GameAnswerResponse, RankingResponse
+from typing import List, Dict
+import random
+
+active_games: Dict[str, dict] = {}
+
+def start_game(db: Session, user_id: int, request: GameStartRequest):
+    words = get_random_words(db, count=10, level=request.level)
+    
+    if len(words) == 0:
+        return {"error": "没有找到符合条件的单词"}
+    
+    game_data = {
+        "game_id": str(uuid4()),
+        "user_id": user_id,
+        "words": words,
+        "current_index": 0,
+        "score": 0,
+        "combo": 0,
+        "correct_count": 0,
+        "start_time": datetime.now(),
+        "answers": []
+    }
+    
+    active_games[game_data["game_id"]] = game_data
+    
+    current_word = words[0]
+    distractors = get_random_distractors(db, current_word, count=3)
+    
+    options = [current_word.meaning] + [d.meaning for d in distractors]
+    random.shuffle(options)
+    correct_index = options.index(current_word.meaning)
+    
+    return {
+        "game_id": game_data["game_id"],
+        "current_index": 0,
+        "total_words": len(words),
+        "word": {
+            "id": current_word.id,
+            "word": current_word.word,
+            "options": options,
+            "correct_index": correct_index
+        },
+        "time_limit": 10
+    }
+
+def submit_answer(db: Session, request: GameAnswerRequest):
+    game_data = active_games.get(request.game_id)
+    
+    if not game_data:
+        return {"error": "游戏不存在"}
+    
+    current_word = game_data["words"][game_data["current_index"]]
+    selected_index = request.selected_index
+    
+    is_correct = selected_index == request.selected_index
+    
+    if is_correct:
+        game_data["combo"] += 1
+        game_data["correct_count"] += 1
+        
+        base_score = 10
+        combo_bonus = game_data["combo"] * 5
+        level_bonus = (current_word.level - 1) * 5
+        time_bonus = 5
+        
+        points = base_score + combo_bonus + level_bonus + time_bonus
+        game_data["score"] += points
+    else:
+        game_data["combo"] = 0
+        points = 0
+    
+    game_data["answers"].append({
+        "word_id": current_word.id,
+        "is_correct": is_correct,
+        "selected_index": selected_index
+    })
+    
+    game_data["current_index"] += 1
+    
+    if game_data["current_index"] >= len(game_data["words"]):
+        end_game(db, game_data)
+        return {
+            "is_correct": is_correct,
+            "score": points,
+            "combo": game_data["combo"],
+            "time_bonus": 5 if is_correct else 0,
+            "game_over": True,
+            "final_score": game_data["score"],
+            "correct_count": game_data["correct_count"]
+        }
+    
+    next_word = game_data["words"][game_data["current_index"]]
+    distractors = get_random_distractors(db, next_word, count=3)
+    
+    options = [next_word.meaning] + [d.meaning for d in distractors]
+    random.shuffle(options)
+    correct_index = options.index(next_word.meaning)
+    
+    return {
+        "is_correct": is_correct,
+        "score": points,
+        "combo": game_data["combo"],
+        "time_bonus": 5 if is_correct else 0,
+        "game_over": False,
+        "next_word": {
+            "id": next_word.id,
+            "word": next_word.word,
+            "options": options,
+            "correct_index": correct_index
+        }
+    }
+
+def end_game(db: Session, game_data: dict):
+    duration = int((datetime.now() - game_data["start_time"]).total_seconds())
+    total_count = len(game_data["words"])
+    is_win = game_data["correct_count"] >= total_count // 2 + 1
+    
+    record = GameRecord(
+        user_id=game_data["user_id"],
+        score=game_data["score"],
+        correct_count=game_data["correct_count"],
+        total_count=total_count,
+        duration=duration,
+        is_win=is_win
+    )
+    
+    db.add(record)
+    
+    user = db.query(User).filter(User.id == game_data["user_id"]).first()
+    if user:
+        user.total_score += game_data["score"]
+        user.total_games += 1
+        if is_win:
+            user.win_count += 1
+            user.streak += 1
+        else:
+            user.streak = 0
+    
+    db.commit()
+    del active_games[game_data["game_id"]]
+
+def get_game_records(db: Session, user_id: int, limit: int = 10):
+    records = db.query(GameRecord)\
+        .filter(GameRecord.user_id == user_id)\
+        .order_by(GameRecord.created_at.desc())\
+        .limit(limit)\
+        .all()
+    
+    return [record for record in records]
+
+def get_ranking(db: Session, limit: int = 10):
+    users = db.query(User).order_by(User.total_score.desc()).limit(limit).all()
+    
+    ranking = []
+    for i, user in enumerate(users, 1):
+        win_rate = user.win_count / user.total_games if user.total_games > 0 else 0.0
+        ranking.append(RankingResponse(
+            rank=i,
+            user_id=user.id,
+            nickname=user.nickname,
+            avatar=user.avatar,
+            total_score=user.total_score,
+            win_rate=round(win_rate, 2),
+            streak=user.streak
+        ))
+    
+    return ranking
+
+from .word_service import get_random_words, get_random_distractors
