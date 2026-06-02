@@ -8,7 +8,7 @@ class GameStartRequest(BaseModel):
 class GameAnswerRequest(BaseModel):
     game_id: str = Field(..., description="游戏ID")
     word_id: int = Field(..., description="单词ID")
-    selected_index: int = Field(..., ge=0, le=3, description="选中的选项索引")
+    selected_index: int = Field(..., ge=-1, le=3, description="选中的选项索引，-1 表示超时")
 
 class GameAnswerResponse(BaseModel):
     is_correct: bool

@@ -1,28 +1,51 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Star, Flame, Target, Calendar, UserCircle, Settings } from 'lucide-react';
+import { ArrowLeft, Star, Flame, Target, Calendar, UserCircle, Settings, Gift, CheckCircle } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { gameApi } from '../services/api';
-import type { GameRecord } from '../types';
+import { checkInApi, gameApi } from '../services/api';
+import type { CheckInStatus, GameRecord } from '../types';
 
 interface ProfileProps {
   onNavigate: (page: string) => void;
 }
 
 const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
-  const { user } = useGame();
+  const { user, setUser, setNotification } = useGame();
   const [gameRecords, setGameRecords] = useState<GameRecord[]>([]);
+  const [checkInStatus, setCheckInStatus] = useState<CheckInStatus | null>(null);
+  const [checkingIn, setCheckingIn] = useState(false);
 
   useEffect(() => {
     const fetchRecords = async () => {
       if (user) {
-        const response = await gameApi.getRecords(user.id, 5);
-        if (response.success) {
-          setGameRecords(response.data);
-        }
+        const [recordsResponse, checkInResponse] = await Promise.all([
+          gameApi.getRecords(user.id, 5),
+          checkInApi.status(),
+        ]);
+        if (recordsResponse.success) setGameRecords(recordsResponse.data);
+        if (checkInResponse.success) setCheckInStatus(checkInResponse.data);
       }
     };
     fetchRecords();
   }, [user]);
+
+  const handleCheckIn = async () => {
+    if (!user || checkingIn) return;
+    setCheckingIn(true);
+    try {
+      const response = await checkInApi.sign();
+      if (response.success) {
+        setCheckInStatus(response.data);
+        setUser(response.data.user);
+        setNotification(`签到成功，获得 ${response.data.reward_score} 积分`);
+      }
+    } catch (error: any) {
+      setNotification(error.response?.data?.detail || '签到失败');
+      const statusResponse = await checkInApi.status();
+      if (statusResponse.success) setCheckInStatus(statusResponse.data);
+    } finally {
+      setCheckingIn(false);
+    }
+  };
 
   if (!user) {
     return (
@@ -67,7 +90,7 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-800">{user.nickname}</h2>
-                <p className="text-gray-500 text-sm">{user.email}</p>
+                <p className="text-gray-500 text-sm">{user.email || '未填写邮箱'}</p>
               </div>
             </div>
             <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all">
@@ -97,6 +120,55 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
               <span className="text-2xl font-bold text-gray-800">{user.streak}</span>
             </div>
             <span className="text-sm text-gray-500">连胜</span>
+          </div>
+        </div>
+
+        <div className="card mb-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${
+                checkInStatus?.checked_today ? 'bg-green-100' : 'bg-yellow-100'
+              }`}>
+                {checkInStatus?.checked_today ? (
+                  <CheckCircle className="text-green-600" size={28} />
+                ) : (
+                  <Gift className="text-yellow-600" size={28} />
+                )}
+              </div>
+              <div>
+                <h3 className="font-bold text-gray-800">每日签到</h3>
+                <p className="text-sm text-gray-500">
+                  {checkInStatus?.checked_today
+                    ? `今天已签到，连续 ${checkInStatus.current_streak} 天`
+                    : `今天签到可获得 ${checkInStatus?.today_reward || 10} 积分`}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleCheckIn}
+              disabled={checkingIn || checkInStatus?.checked_today}
+              className={`px-5 py-3 rounded-xl font-semibold transition-colors ${
+                checkInStatus?.checked_today
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-yellow-500 text-white hover:bg-yellow-600'
+              }`}
+            >
+              {checkingIn ? '签到中...' : checkInStatus?.checked_today ? '今日已签' : '立即签到'}
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mt-4 text-center">
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-xl font-bold text-orange-600">{checkInStatus?.current_streak || 0}</div>
+              <div className="text-xs text-gray-500">连续签到</div>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-xl font-bold text-primary-600">{checkInStatus?.total_checkins || 0}</div>
+              <div className="text-xs text-gray-500">累计签到</div>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-xl font-bold text-yellow-600">{checkInStatus?.today_reward || 10}</div>
+              <div className="text-xs text-gray-500">今日奖励</div>
+            </div>
           </div>
         </div>
 

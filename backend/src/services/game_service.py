@@ -11,6 +11,18 @@ import random
 
 active_games: Dict[str, dict] = {}
 
+def build_question(db: Session, word: Word) -> dict:
+    distractors = get_random_distractors(db, word, count=3)
+    options = [word.meaning] + [d.meaning for d in distractors]
+    random.shuffle(options)
+
+    return {
+        "id": word.id,
+        "word": word.word,
+        "options": options,
+        "correct_index": options.index(word.meaning)
+    }
+
 def start_game(db: Session, user_id: int, request: GameStartRequest):
     words = get_random_words(db, count=10, level=request.level)
     
@@ -26,28 +38,19 @@ def start_game(db: Session, user_id: int, request: GameStartRequest):
         "combo": 0,
         "correct_count": 0,
         "start_time": datetime.now(),
-        "answers": []
+        "answers": [],
+        "questions": {}
     }
-    
+
+    first_question = build_question(db, words[0])
+    game_data["questions"][0] = first_question
     active_games[game_data["game_id"]] = game_data
-    
-    current_word = words[0]
-    distractors = get_random_distractors(db, current_word, count=3)
-    
-    options = [current_word.meaning] + [d.meaning for d in distractors]
-    random.shuffle(options)
-    correct_index = options.index(current_word.meaning)
     
     return {
         "game_id": game_data["game_id"],
         "current_index": 0,
         "total_words": len(words),
-        "word": {
-            "id": current_word.id,
-            "word": current_word.word,
-            "options": options,
-            "correct_index": correct_index
-        },
+        "word": first_question,
         "time_limit": 10
     }
 
@@ -57,10 +60,15 @@ def submit_answer(db: Session, request: GameAnswerRequest):
     if not game_data:
         return {"error": "游戏不存在"}
     
-    current_word = game_data["words"][game_data["current_index"]]
+    current_index = game_data["current_index"]
+    current_word = game_data["words"][current_index]
+    current_question = game_data["questions"].get(current_index)
     selected_index = request.selected_index
+
+    if request.word_id != current_word.id or not current_question:
+        return {"error": "题目不匹配"}
     
-    is_correct = selected_index == request.selected_index
+    is_correct = selected_index == current_question["correct_index"]
     
     if is_correct:
         game_data["combo"] += 1
@@ -97,12 +105,10 @@ def submit_answer(db: Session, request: GameAnswerRequest):
             "correct_count": game_data["correct_count"]
         }
     
-    next_word = game_data["words"][game_data["current_index"]]
-    distractors = get_random_distractors(db, next_word, count=3)
-    
-    options = [next_word.meaning] + [d.meaning for d in distractors]
-    random.shuffle(options)
-    correct_index = options.index(next_word.meaning)
+    next_index = game_data["current_index"]
+    next_word = game_data["words"][next_index]
+    next_question = build_question(db, next_word)
+    game_data["questions"][next_index] = next_question
     
     return {
         "is_correct": is_correct,
@@ -110,12 +116,7 @@ def submit_answer(db: Session, request: GameAnswerRequest):
         "combo": game_data["combo"],
         "time_bonus": 5 if is_correct else 0,
         "game_over": False,
-        "next_word": {
-            "id": next_word.id,
-            "word": next_word.word,
-            "options": options,
-            "correct_index": correct_index
-        }
+        "next_word": next_question
     }
 
 def end_game(db: Session, game_data: dict):

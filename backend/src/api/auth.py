@@ -43,8 +43,10 @@ async def get_current_admin(user = Depends(get_current_user)):
     return user
 
 @router.post("/register")
-def register(request: UserCreate, db: Session = Depends(get_db)):
-    result = register_user(db, request)
+def register(request: UserCreate, db: Session = Depends(get_db), req: Request = None):
+    ip_address = req.client.host if req else None
+    user_agent = req.headers.get("User-Agent") if req else None
+    result = register_user(db, request, ip_address, user_agent)
     return {
         "success": True,
         "data": {

@@ -24,6 +24,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
     setCurrentIndex,
     totalWords,
     setTotalWords,
+    selectedLevel,
     correctCount,
     setCorrectCount,
   } = useGame();
@@ -37,7 +38,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     const startNewGame = async () => {
-      const response = await gameApi.startGame('single', 1);
+      const response = await gameApi.startGame('single', selectedLevel || 1);
       if (response.success) {
         const data = response.data;
         setCurrentGameId(data.game_id);
@@ -53,7 +54,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
     };
 
     startNewGame();
-  }, [setCurrentGameId, setCurrentWord, setCurrentIndex, setTotalWords, setScore, setCombo, setCorrectCount]);
+  }, [selectedLevel, setCurrentGameId, setCurrentWord, setCurrentIndex, setTotalWords, setScore, setCombo, setCorrectCount]);
 
   const handleTimeout = useCallback(() => {
     if (!currentWord) return;
@@ -92,7 +93,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
     setScore(score + earnedScore);
     setShowResult(true);
 
-    const response = await gameApi.submitAnswer(currentGameId, currentWord.id, selectedIndex === -1 ? 0 : selectedIndex);
+    const response = await gameApi.submitAnswer(currentGameId, currentWord.id, selectedIndex);
     if (response.success && response.data) {
       const data = response.data;
 
@@ -176,7 +177,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
             <ArrowLeft size={24} />
             <span>返回</span>
           </button>
-          <Timer initialTime={10} onTimeout={handleTimeout} isPaused={showResult} />
+          <Timer key={currentWord.id} initialTime={10} onTimeout={handleTimeout} isPaused={showResult} />
         </div>
 
         <div className="card mb-6">

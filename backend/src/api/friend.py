@@ -4,9 +4,25 @@ from ..database import get_db
 from ..models.user import User
 from ..models.friend_relation import FriendRelation, FriendStatus
 from ..schemas.auth import UserResponse
+from ..services.ws_manager import ws_manager
 from .auth import get_current_user
 
 router = APIRouter()
+
+
+def serialize_friend(friend: User):
+    return {
+        "id": friend.id,
+        "nickname": friend.nickname,
+        "email": friend.email,
+        "avatar": friend.avatar,
+        "total_score": friend.total_score,
+        "win_count": friend.win_count,
+        "total_games": friend.total_games,
+        "is_online": ws_manager.is_user_online(friend.id),
+        "created_at": friend.created_at,
+    }
+
 
 @router.post("/add")
 def add_friend(
@@ -57,10 +73,28 @@ def add_friend(
     )
     db.add(new_relation)
     db.commit()
+    db.refresh(new_relation)
+
+    ws_manager.emit_to_user(friend_id, {
+        "type": "friend_request_received",
+        "data": {
+            "id": new_relation.id,
+            "user_id": user.id,
+            "nickname": user.nickname,
+            "email": user.email,
+            "avatar": user.avatar,
+            "created_at": new_relation.created_at,
+        },
+    })
     
     return {
         "success": True,
-        "message": "好友请求已发送"
+        "message": "好友请求已发送",
+        "data": {
+            "request_id": new_relation.id,
+            "friend_id": friend_id,
+            "status": "pending",
+        },
     }
 
 @router.post("/accept/{request_id}")
@@ -83,10 +117,22 @@ def accept_friend(
     
     relation.status = FriendStatus.ACCEPTED
     db.commit()
+    requester = relation.user
+    accepter = relation.friend
+
+    ws_manager.emit_to_user(requester.id, {
+        "type": "friend_request_accepted",
+        "data": {
+            "friend": serialize_friend(accepter),
+        },
+    })
     
     return {
         "success": True,
-        "message": "已成功添加好友"
+        "message": "已成功添加好友",
+        "data": {
+            "friend": serialize_friend(requester),
+        },
     }
 
 @router.post("/reject/{request_id}")
@@ -112,7 +158,10 @@ def reject_friend(
     
     return {
         "success": True,
-        "message": "已拒绝好友请求"
+        "message": "已拒绝好友请求",
+        "data": {
+            "request_id": request_id,
+        },
     }
 
 @router.delete("/{friend_id}")
@@ -156,16 +205,7 @@ def get_friends(
             friend = relation.friend
         else:
             friend = relation.user
-        friends.append({
-            "id": friend.id,
-            "nickname": friend.nickname,
-            "email": friend.email,
-            "avatar": friend.avatar,
-            "total_score": friend.total_score,
-            "win_count": friend.win_count,
-            "total_games": friend.total_games,
-            "created_at": friend.created_at
-        })
+        friends.append(serialize_friend(friend))
     
     return {
         "success": True,
@@ -217,7 +257,9 @@ def search_users(
         ).first()
         
         status = "none"
+        request_id = None
         if relation:
+            request_id = relation.id
             if relation.status == FriendStatus.PENDING:
                 status = "pending" if relation.user_id == user.id else "received"
             elif relation.status == FriendStatus.ACCEPTED:
@@ -228,7 +270,9 @@ def search_users(
             "nickname": u.nickname,
             "email": u.email,
             "avatar": u.avatar,
-            "status": status
+            "status": status,
+            "request_id": request_id,
+            "is_online": ws_manager.is_user_online(u.id) if status == "friend" else False,
         })
     
     return {

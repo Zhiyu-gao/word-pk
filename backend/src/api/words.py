@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from ..schemas.words import WordResponse, WordListResponse
-from ..services.word_service import get_words, get_word_by_id, get_random_words
+from ..services.word_service import get_words, get_word_by_id, get_random_words, get_random_words_by_source
 from ..database import get_db
+from .auth import get_current_user
 from typing import Optional
 
 router = APIRouter()
@@ -22,9 +23,37 @@ def list_words(
 def random_words(
     count: int = Query(10, ge=1, le=50),
     level: Optional[int] = Query(None, ge=1, le=5),
+    source_mode: str = Query("official", pattern="^(official|custom|mixed)$"),
+    book_ids: str | None = None,
     db: Session = Depends(get_db)
 ):
     words = get_random_words(db, count=count, level=level)
+    return {
+        "success": True,
+        "data": [WordResponse.from_orm(word) for word in words]
+    }
+
+@router.get("/random/source")
+def random_words_by_source(
+    count: int = Query(10, ge=1, le=50),
+    level: Optional[int] = Query(None, ge=1, le=5),
+    source_mode: str = Query("official", pattern="^(official|custom|mixed)$"),
+    book_ids: str | None = None,
+    review: bool = Query(False),
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    ids = [int(item) for item in (book_ids or "").split(",") if item.strip().isdigit()]
+    words = get_random_words_by_source(
+        db,
+        user_id=user.id,
+        count=count,
+        level=level,
+        source_mode=source_mode,
+        book_ids=ids,
+        review=review,
+        track_progress=True,
+    )
     return {
         "success": True,
         "data": [WordResponse.from_orm(word) for word in words]

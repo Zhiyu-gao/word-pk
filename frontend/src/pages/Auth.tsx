@@ -24,8 +24,8 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
     e.preventDefault();
     setError('');
 
-    if (!email || !password) {
-      setError('请填写邮箱和密码');
+    if ((mode === 'login' && !email) || !password) {
+      setError(mode === 'login' ? '请填写账号和密码' : '请填写密码');
       return;
     }
 
@@ -39,13 +39,17 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
     try {
       let response;
       if (mode === 'login') {
-        response = await authApi.login({ email, password });
+        response = await authApi.login({ account: email.trim(), password });
       } else {
-        response = await authApi.register({ email, password, nickname });
+        response = await authApi.register({
+          ...(email.trim() ? { email: email.trim() } : {}),
+          password,
+          nickname: nickname.trim(),
+        });
       }
 
       if (response.success) {
-        localStorage.setItem('token', response.data.access_token);
+        sessionStorage.setItem('token', response.data.access_token);
         setUser(response.data.user);
         onNavigate('home');
       } else {
@@ -99,14 +103,16 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {mode === 'login' ? '账号/邮箱' : '邮箱（选填）'}
+            </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
-                type="email"
+                type={mode === 'login' ? 'text' : 'email'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="请输入邮箱"
+                placeholder={mode === 'login' ? '请输入账号或邮箱' : '可不填邮箱'}
                 className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
             </div>

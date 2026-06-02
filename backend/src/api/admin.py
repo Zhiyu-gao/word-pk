@@ -4,9 +4,17 @@ from ..database import get_db
 from ..models.user import User, RoleEnum
 from ..models.login_log import LoginLog
 from ..schemas.auth import UserResponse
+from ..services.ws_manager import ws_manager
 from .auth import get_current_admin
 
 router = APIRouter()
+
+
+def serialize_user_with_online(user: User):
+    data = UserResponse.model_validate(user).model_dump()
+    data["is_online"] = ws_manager.is_user_online(user.id)
+    return data
+
 
 @router.get("/users")
 def get_users(
@@ -26,12 +34,21 @@ def get_users(
     
     total = query.count()
     users = query.offset((page - 1) * limit).limit(limit).all()
+    online_user_ids = ws_manager.online_user_ids()
+    all_total = db.query(User).count()
+    admin_total = db.query(User).filter(User.role == RoleEnum.ADMIN).count()
+    user_total = db.query(User).filter(User.role == RoleEnum.USER).count()
+    online_total = db.query(User).filter(User.id.in_(online_user_ids)).count() if online_user_ids else 0
     
     return {
         "success": True,
         "data": {
-            "users": [UserResponse.from_orm(user) for user in users],
+            "users": [serialize_user_with_online(user) for user in users],
             "total": total,
+            "all_total": all_total,
+            "online_total": online_total,
+            "admin_total": admin_total,
+            "user_total": user_total,
             "page": page,
             "limit": limit
         }
@@ -55,7 +72,7 @@ def get_user_detail(
     return {
         "success": True,
         "data": {
-            "user": UserResponse.from_orm(user),
+            "user": serialize_user_with_online(user),
             "login_count": len(login_logs),
             "recent_logins": [
                 {

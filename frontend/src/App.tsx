@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import Header from './components/Header';
 import Home from './pages/Home';
@@ -8,13 +8,75 @@ import Ranking from './pages/Ranking';
 import Auth from './pages/Auth';
 import Profile from './pages/Profile';
 import AdminUsers from './pages/AdminUsers';
+import DuelBattle from './pages/DuelBattle';
+import VocabBooks from './pages/VocabBooks';
+import Rewards from './pages/Rewards';
+import MessageBoard from './pages/MessageBoard';
 import { CheckCircle } from 'lucide-react';
 
-type PageType = 'home' | 'battle' | 'study' | 'ranking' | 'login' | 'profile' | 'admin-users';
+type PageType = 'home' | 'battle' | 'duel-battle' | 'study' | 'vocab-books' | 'rewards' | 'message-board' | 'ranking' | 'login' | 'profile' | 'admin-users';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
-  const { notification } = useGame();
+  const { user, notification, setNotification, setUser } = useGame();
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setUser(null);
+      setNotification('登录已过期，请重新登录');
+      setCurrentPage('login');
+    };
+
+    window.addEventListener('auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('auth-expired', handleAuthExpired);
+  }, [setNotification, setUser]);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('token');
+    if (!user || !token) return;
+
+    let reconnectTimer: number | undefined;
+    let manuallyClosed = false;
+    let socket: WebSocket | null = null;
+
+    const connect = () => {
+      const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      socket = new WebSocket(`${protocol}://${window.location.host}/ws?token=${encodeURIComponent(token)}`);
+
+      socket.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          window.dispatchEvent(new CustomEvent('wordpk-ws', { detail: message }));
+
+          if (message.type === 'challenge_received') {
+            setNotification(`${message.data.challenger_nickname} 向你发起挑战`);
+          } else if (message.type === 'challenge_rejected') {
+            setNotification('对方拒绝了挑战');
+          } else if (message.type === 'challenge_cancelled') {
+            setNotification('对方取消了挑战');
+          } else if (message.type === 'duel_forfeited' && message.data.forfeiter_id !== user.id) {
+            setNotification('对方已退出，本场你获胜');
+          }
+        } catch (error) {
+          console.error('Failed to parse websocket message:', error);
+        }
+      };
+
+      socket.onclose = () => {
+        if (!manuallyClosed && sessionStorage.getItem('token') === token) {
+          reconnectTimer = window.setTimeout(connect, 2000);
+        }
+      };
+    };
+
+    connect();
+
+    return () => {
+      manuallyClosed = true;
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      socket?.close();
+    };
+  }, [user?.id, setNotification]);
 
   const handleNavigate = (page: string) => {
     setCurrentPage(page as PageType);
@@ -26,8 +88,16 @@ function AppContent() {
         return <Home onNavigate={handleNavigate} />;
       case 'battle':
         return <Battle onNavigate={handleNavigate} />;
+      case 'duel-battle':
+        return <DuelBattle onNavigate={handleNavigate} />;
       case 'study':
         return <Study onNavigate={handleNavigate} />;
+      case 'vocab-books':
+        return <VocabBooks onNavigate={handleNavigate} />;
+      case 'rewards':
+        return <Rewards onNavigate={handleNavigate} />;
+      case 'message-board':
+        return <MessageBoard onNavigate={handleNavigate} />;
       case 'ranking':
         return <Ranking onNavigate={handleNavigate} />;
       case 'login':
@@ -41,7 +111,7 @@ function AppContent() {
     }
   };
 
-  const showHeader = !['battle', 'login'].includes(currentPage);
+  const showHeader = !['battle', 'duel-battle', 'login'].includes(currentPage);
 
   return (
     <div className="min-h-screen">

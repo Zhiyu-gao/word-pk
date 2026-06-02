@@ -16,6 +16,8 @@ interface GameContextType {
   setCurrentIndex: (index: number) => void;
   totalWords: number;
   setTotalWords: (total: number) => void;
+  selectedLevel: number | null;
+  setSelectedLevel: (level: number | null) => void;
   correctCount: number;
   setCorrectCount: (count: number) => void;
   notification: string | null;
@@ -27,7 +29,7 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 
 export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUserState] = useState<User | null>(() => {
-    const saved = localStorage.getItem('user');
+    const saved = sessionStorage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
 
@@ -37,16 +39,17 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [combo, setComboState] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalWords, setTotalWords] = useState(0);
+  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [notification, setNotificationState] = useState<string | null>(null);
 
   const setUser = useCallback((newUser: User | null) => {
     setUserState(newUser);
     if (newUser) {
-      localStorage.setItem('user', JSON.stringify(newUser));
+      sessionStorage.setItem('user', JSON.stringify(newUser));
     } else {
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
+      sessionStorage.removeItem('user');
+      sessionStorage.removeItem('token');
     }
   }, []);
 
@@ -73,6 +76,7 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setComboState(0);
     setCurrentIndex(0);
     setTotalWords(0);
+    setSelectedLevel(null);
     setCorrectCount(0);
   }, [setUser]);
 
@@ -93,6 +97,8 @@ export const GameProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setCurrentIndex,
         totalWords,
         setTotalWords,
+        selectedLevel,
+        setSelectedLevel,
         correctCount,
         setCorrectCount,
         notification,

@@ -72,11 +72,11 @@ def init_db():
         admin_user = User(
             email=admin_email,
             password=hashed_pwd,
-            nickname="管理员",
+            nickname="admin",
             role=RoleEnum.ADMIN
         )
         db.add(admin_user)
-        print("管理员账号已创建：admin@example.com / admin123")
+        print("管理员账号已创建：admin / admin123")
     
     db.commit()
     db.close()

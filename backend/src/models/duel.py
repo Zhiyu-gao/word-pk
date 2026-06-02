@@ -21,6 +21,9 @@ class Duel(Base):
     challenger_score = Column(Integer, default=0)
     challenged_score = Column(Integer, default=0)
     winner_id = Column(Integer, ForeignKey("users.id"))
+    source_mode = Column(String(20), default="official")
+    official_levels = Column(String(50), default="1")
+    book_ids = Column(String(255))
     created_at = Column(TIMESTAMP, default=func.current_timestamp())
     started_at = Column(TIMESTAMP)
     completed_at = Column(TIMESTAMP)
@@ -40,7 +43,7 @@ class DuelRound(Base):
     challenged_answer = Column(Integer)
     challenger_correct = Column(Integer, default=0)
     challenged_correct = Column(Integer, default=0)
-    time_limit = Column(Integer, default=15)
+    time_limit = Column(Integer, default=13)
 
     duel = relationship("Duel", backref="rounds")
     word = relationship("Word")

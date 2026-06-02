@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, MessageCircle, Search } from 'lucide-react';
+import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { friendApi, duelApi } from '../services/api';
-import type { User } from '../types';
+import { friendApi, duelApi, vocabBookApi } from '../services/api';
+import type { ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
@@ -11,37 +11,183 @@ interface HomeProps {
 interface Friend {
   id: number;
   nickname: string;
-  email: string;
+  email?: string | null;
   avatar: string | null;
   total_score: number;
   win_count: number;
   total_games: number;
+  is_online?: boolean;
 }
 
 interface PendingRequest {
   id: number;
   user_id: number;
   nickname: string;
-  email: string;
+  email?: string | null;
   avatar: string | null;
   created_at: string;
 }
 
+interface SearchResult {
+  id: number;
+  nickname: string;
+  email?: string | null;
+  status: string;
+  is_online?: boolean;
+  request_id?: number | null;
+}
+
+interface PendingDuel {
+  duel_id: number;
+  challenger_id: number;
+  challenger_nickname: string;
+  created_at: string;
+  settings?: ChallengeSettings;
+}
+
+interface PendingChallenge {
+  duelId: number;
+  friendId: number;
+  friendName: string;
+  secondsLeft: number;
+  status: 'pending' | 'accepted' | 'expired';
+}
+
+const CHALLENGE_WAIT_SECONDS = 60;
+
 const Home: React.FC<HomeProps> = ({ onNavigate }) => {
-  const { user, score, combo, setNotification } = useGame();
-  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+  const { user, score, combo, selectedLevel, setSelectedLevel, setNotification } = useGame();
   const [friends, setFriends] = useState<Friend[]>([]);
   const [pendingRequests, setPendingRequests] = useState<PendingRequest[]>([]);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [searchResults, setSearchResults] = useState<{ id: number; nickname: string; email: string; status: string }[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [showSearch, setShowSearch] = useState(false);
+  const [pendingDuels, setPendingDuels] = useState<PendingDuel[]>([]);
+  const [pendingChallenge, setPendingChallenge] = useState<PendingChallenge | null>(null);
+  const [vocabBooks, setVocabBooks] = useState<VocabBook[]>([]);
+  const [challengeTarget, setChallengeTarget] = useState<Friend | null>(null);
+  const [challengeSettings, setChallengeSettings] = useState<ChallengeSettings>({
+    source_mode: 'official',
+    official_levels: [1],
+    book_ids: [],
+  });
 
   useEffect(() => {
     if (user) {
       fetchFriends();
       fetchPendingRequests();
+      fetchPendingDuels();
+      fetchVocabBooks();
+    } else {
+      setFriends([]);
+      setPendingRequests([]);
+      setPendingDuels([]);
+      setPendingChallenge(null);
+      setVocabBooks([]);
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!pendingChallenge || pendingChallenge.status !== 'pending') return;
+
+    const timer = window.setInterval(() => {
+      setPendingChallenge(current => {
+        if (!current || current.status !== 'pending') return current;
+        return {
+          ...current,
+          secondsLeft: Math.max(0, current.secondsLeft - 1),
+        };
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [pendingChallenge?.duelId, pendingChallenge?.status]);
+
+  useEffect(() => {
+    const handleWsMessage = (event: Event) => {
+      const message = (event as CustomEvent).detail;
+      if (message.type === 'challenge_received') {
+        fetchPendingDuels();
+      }
+
+      if (message.type === 'friend_request_received') {
+        setPendingRequests(current => current.some(item => item.id === message.data.id)
+          ? current
+          : [message.data, ...current]
+        );
+        setSearchResults(current => current.map(item => item.id === message.data.user_id
+          ? { ...item, status: 'received', request_id: message.data.id }
+          : item
+        ));
+        setNotification(`${message.data.nickname} 向你发送了好友请求`);
+      }
+
+      if (message.type === 'friend_request_accepted') {
+        const friend = message.data.friend;
+        setFriends(current => current.some(item => item.id === friend.id)
+          ? current
+          : [friend, ...current]
+        );
+        setSearchResults(current => current.map(item => item.id === friend.id
+          ? { ...item, status: 'friend', is_online: friend.is_online }
+          : item
+        ));
+        setNotification(`${friend.nickname} 已通过你的好友请求`);
+      }
+
+      if (message.type === 'challenge_accepted') {
+        setPendingChallenge(current => {
+          if (!current || current.duelId !== message.data.duel_id) return current;
+          sessionStorage.setItem('activeDuelId', String(current.duelId));
+          onNavigate('duel-battle');
+          return { ...current, status: 'accepted', secondsLeft: 0 };
+        });
+      }
+
+      if (message.type === 'challenge_rejected' || message.type === 'challenge_cancelled') {
+        fetchPendingDuels();
+        setPendingChallenge(current => {
+          if (!current || current.duelId !== message.data.duel_id) return current;
+          return { ...current, status: 'expired', secondsLeft: 0 };
+        });
+      }
+
+      if (message.type === 'online_status_changed') {
+        const changedUserId = message.data.user_id;
+        const isOnline = Boolean(message.data.is_online);
+        setFriends(current => current.map(friend => friend.id === changedUserId
+          ? { ...friend, is_online: isOnline }
+          : friend
+        ));
+        setSearchResults(current => current.map(item => item.id === changedUserId
+          ? { ...item, is_online: isOnline }
+          : item
+        ));
+      }
+    };
+
+    window.addEventListener('wordpk-ws', handleWsMessage);
+    return () => window.removeEventListener('wordpk-ws', handleWsMessage);
+  }, [onNavigate]);
+
+  useEffect(() => {
+    if (!pendingChallenge || pendingChallenge.status !== 'pending' || pendingChallenge.secondsLeft > 0) return;
+
+    const expireChallenge = async () => {
+      try {
+        await duelApi.cancel(pendingChallenge.duelId);
+      } catch (error) {
+        console.error('Failed to cancel expired duel:', error);
+      } finally {
+        setPendingChallenge(current => current && current.duelId === pendingChallenge.duelId
+          ? { ...current, status: 'expired' }
+          : current
+        );
+      }
+    };
+
+    expireChallenge();
+  }, [pendingChallenge?.duelId, pendingChallenge?.secondsLeft, pendingChallenge?.status]);
 
   const fetchFriends = async () => {
     const response = await friendApi.getFriends();
@@ -54,6 +200,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         total_score: u.total_score,
         win_count: u.win_count,
         total_games: u.total_games,
+        is_online: u.is_online,
       }));
       setFriends(friendList as unknown as Friend[]);
     }
@@ -64,6 +211,84 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     if (response.success) {
       setPendingRequests(response.data);
     }
+  };
+
+  const fetchPendingDuels = async () => {
+    const response = await duelApi.pending();
+    if (response.success) {
+      setPendingDuels(response.data);
+    }
+  };
+
+  const fetchVocabBooks = async () => {
+    const response = await vocabBookApi.list();
+    if (response.success) {
+      setVocabBooks(response.data);
+    }
+  };
+
+  const sourceLabel = (sourceMode?: ChallengeSourceMode) => {
+    if (sourceMode === 'custom') return '我的词汇本';
+    if (sourceMode === 'mixed') return '官方 + 我的词汇本';
+    return '官方词库';
+  };
+
+  const levelLabel = (level: number) => {
+    const map: Record<number, string> = {
+      1: 'CET-4 基础',
+      2: 'CET-4 核心',
+      3: 'CET-6',
+      4: 'TOEFL',
+      5: 'IELTS/GRE',
+    };
+    return map[level] || `等级 ${level}`;
+  };
+
+  const settingsSummary = (settings?: ChallengeSettings) => {
+    if (!settings) return '官方词库 · CET-4 基础';
+    const levels = settings.official_levels?.length ? settings.official_levels.map(levelLabel).join('、') : '';
+    const books = settings.book_names?.length ? settings.book_names.join('、') : '';
+    return [sourceLabel(settings.source_mode), levels, books].filter(Boolean).join(' · ');
+  };
+
+  const updateSourceMode = (sourceMode: ChallengeSourceMode) => {
+    setChallengeSettings(current => ({
+      ...current,
+      source_mode: sourceMode,
+      official_levels: sourceMode === 'custom' ? [] : (current.official_levels.length ? current.official_levels : [1]),
+      book_ids: sourceMode === 'official' ? [] : current.book_ids,
+    }));
+  };
+
+  const setChallengeOfficialLevel = (level: number) => {
+    setSelectedLevel(level);
+    setChallengeSettings(current => ({
+      ...current,
+      official_levels: [level],
+    }));
+  };
+
+  const toggleChallengeBook = (bookId: number) => {
+    setChallengeSettings(current => ({
+      ...current,
+      book_ids: current.book_ids.includes(bookId)
+        ? current.book_ids.filter(id => id !== bookId)
+        : [...current.book_ids, bookId],
+    }));
+  };
+
+  const selectOfficialLevel = (level: number) => {
+    setSelectedLevel(level);
+  };
+
+  const openChallengeSettings = (friend: Friend) => {
+    const level = selectedLevel || 1;
+    setChallengeTarget(friend);
+    setChallengeSettings({
+      source_mode: 'official',
+      official_levels: [level],
+      book_ids: [],
+    });
   };
 
   const handleSearch = async () => {
@@ -79,30 +304,110 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     const response = await friendApi.addFriend(userId);
     if (response.success) {
       setNotification('好友请求已发送');
-      setSearchResults(searchResults.filter(u => u.id !== userId));
+      setSearchResults(current => current.map(item => item.id === userId
+        ? { ...item, status: 'pending' }
+        : item
+      ));
     }
   };
 
   const handleAcceptRequest = async (requestId: number) => {
     const response = await friendApi.acceptRequest(requestId);
     if (response.success) {
+      const newFriend = response.data.friend;
       setNotification('已添加好友');
-      fetchFriends();
-      fetchPendingRequests();
+      setPendingRequests(current => current.filter(item => item.id !== requestId));
+      setFriends(current => current.some(friend => friend.id === newFriend.id)
+        ? current
+        : [newFriend as Friend, ...current]
+      );
+      setSearchResults(current => current.map(item => item.id === newFriend.id
+        ? { ...item, status: 'friend', is_online: newFriend.is_online }
+        : item
+      ));
     }
   };
 
   const handleRejectRequest = async (requestId: number) => {
     const response = await friendApi.rejectRequest(requestId);
     if (response.success) {
-      fetchPendingRequests();
+      setNotification('已拒绝好友请求');
+      const rejected = pendingRequests.find(item => item.id === requestId);
+      setPendingRequests(current => current.filter(item => item.id !== requestId));
+      if (rejected) {
+        setSearchResults(current => current.map(item => item.id === rejected.user_id
+          ? { ...item, status: 'none' }
+          : item
+        ));
+      }
     }
   };
 
   const handleChallengeFriend = async (friendId: number) => {
-    const response = await duelApi.challenge(friendId);
+    const friend = friends.find(item => item.id === friendId);
+    if (challengeSettings.source_mode === 'custom' && challengeSettings.book_ids.length === 0) {
+      setNotification('请选择至少一个自己的词汇本');
+      return;
+    }
+    try {
+      const response = await duelApi.challenge(friendId, challengeSettings);
+      if (response.success) {
+        if (response.data.status === 'accepted' || response.data.status === 'in_progress') {
+          setChallengeTarget(null);
+          sessionStorage.setItem('activeDuelId', String(response.data.duel_id));
+          setNotification(response.data.existing ? '继续未完成的对战' : '对战已准备好');
+          onNavigate('duel-battle');
+          return;
+        }
+
+        if (response.data.status === 'pending' && response.data.challenger_id !== user?.id) {
+          setChallengeTarget(null);
+          setNotification('对方已向你发起挑战，请先接受邀请');
+          fetchPendingDuels();
+          return;
+        }
+
+        setPendingChallenge({
+          duelId: response.data.duel_id,
+          friendId,
+          friendName: response.data.challenged_nickname || friend?.nickname || '对方',
+          secondsLeft: CHALLENGE_WAIT_SECONDS,
+          status: 'pending',
+        });
+        setChallengeTarget(null);
+      }
+    } catch (error: any) {
+      setNotification(error.response?.data?.detail || '发起挑战失败');
+    }
+  };
+
+  const handleCancelChallenge = async () => {
+    if (!pendingChallenge) return;
+
+    try {
+      await duelApi.cancel(pendingChallenge.duelId);
+      setPendingChallenge(null);
+    } catch (error) {
+      console.error('Failed to cancel duel:', error);
+      setNotification('取消挑战失败');
+    }
+  };
+
+  const handleAcceptDuel = async (duelId: number) => {
+    const response = await duelApi.accept(duelId);
     if (response.success) {
-      setNotification('挑战已发送，请等待对方接受');
+      sessionStorage.setItem('activeDuelId', String(duelId));
+      setNotification('已接受挑战');
+      fetchPendingDuels();
+      onNavigate('duel-battle');
+    }
+  };
+
+  const handleRejectDuel = async (duelId: number) => {
+    const response = await duelApi.reject(duelId);
+    if (response.success) {
+      setNotification('已拒绝挑战');
+      fetchPendingDuels();
     }
   };
 
@@ -119,6 +424,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     { id: 4, name: '挑战', color: 'bg-orange-500', desc: 'TOEFL词汇' },
     { id: 5, name: '地狱', color: 'bg-red-500', desc: 'IELTS/GRE词汇' },
   ];
+  const incomingDuel = pendingDuels[0];
 
   return (
     <div className="min-h-screen py-8 px-4">
@@ -170,7 +476,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             {levels.map((level) => (
               <button
                 key={level.id}
-                onClick={() => setSelectedLevel(level.id)}
+                onClick={() => selectOfficialLevel(level.id)}
                 className={`p-4 rounded-xl transition-all duration-200 ${
                   selectedLevel === level.id
                     ? `${level.color} text-white scale-105 shadow-lg`
@@ -198,7 +504,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </button>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 mb-6">
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <button
             onClick={() => onNavigate('study')}
             className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
@@ -209,6 +515,32 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             <div className="text-left">
               <h3 className="font-bold text-lg text-gray-800">📚 学习模式</h3>
               <p className="text-gray-500 text-sm">轻松背单词，掌握更多词汇</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => onNavigate('rewards')}
+            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+          >
+            <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center">
+              <Gift className="text-white" size={28} />
+            </div>
+            <div className="text-left">
+              <h3 className="font-bold text-lg text-gray-800">兑奖中心</h3>
+              <p className="text-gray-500 text-sm">用积分兑换补签卡和奖品</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => onNavigate('message-board')}
+            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+          >
+            <div className="w-14 h-14 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center">
+              <MessageCircle className="text-white" size={28} />
+            </div>
+            <div className="text-left">
+              <h3 className="font-bold text-lg text-gray-800">留言贴</h3>
+              <p className="text-gray-500 text-sm">看看大家在聊什么</p>
             </div>
           </button>
 
@@ -245,6 +577,100 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               </button>
             </div>
 
+            {pendingChallenge && (
+              <div className={`mb-4 p-4 rounded-lg border ${
+                pendingChallenge.status === 'accepted'
+                  ? 'bg-green-50 border-green-200'
+                  : pendingChallenge.status === 'expired'
+                    ? 'bg-gray-50 border-gray-200'
+                    : 'bg-orange-50 border-orange-200'
+              }`}>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {pendingChallenge.status === 'accepted' ? (
+                      <CheckCircle className="text-green-600 flex-shrink-0" size={24} />
+                    ) : pendingChallenge.status === 'expired' ? (
+                      <XCircle className="text-gray-500 flex-shrink-0" size={24} />
+                    ) : (
+                      <Clock className="text-orange-500 flex-shrink-0" size={24} />
+                    )}
+                    <div>
+                      <div className="font-semibold text-gray-800">
+                        {pendingChallenge.status === 'accepted'
+                          ? `${pendingChallenge.friendName} 已接受挑战`
+                          : pendingChallenge.status === 'expired'
+                            ? `等待 ${pendingChallenge.friendName} 接受已超时`
+                            : `等待 ${pendingChallenge.friendName} 接受挑战`}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {pendingChallenge.status === 'pending'
+                          ? `剩余 ${pendingChallenge.secondsLeft}s`
+                          : pendingChallenge.status === 'accepted'
+                            ? '对战已确认，可以进入下一步'
+                            : '可以重新发起挑战'}
+                      </div>
+                    </div>
+                  </div>
+                  {pendingChallenge.status === 'pending' ? (
+                    <button
+                      onClick={handleCancelChallenge}
+                      className="px-3 py-2 bg-white text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors text-sm"
+                    >
+                      取消等待
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setPendingChallenge(null)}
+                      className="px-3 py-2 bg-white text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors text-sm"
+                    >
+                      知道了
+                    </button>
+                  )}
+                </div>
+                {pendingChallenge.status === 'pending' && (
+                  <div className="mt-3 h-2 bg-white rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-orange-500 transition-all duration-500"
+                      style={{ width: `${(pendingChallenge.secondsLeft / CHALLENGE_WAIT_SECONDS) * 100}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {pendingDuels.length > 0 && (
+              <div className="mb-4">
+                <h3 className="font-semibold text-gray-700 mb-3">收到的对战邀请 ({pendingDuels.length})</h3>
+                <div className="space-y-2">
+                  {pendingDuels.map((duel) => (
+                    <div
+                      key={duel.duel_id}
+                      className="flex items-center justify-between p-3 bg-orange-50 rounded-lg"
+                    >
+                      <div>
+                        <div className="font-medium text-gray-800">{duel.challenger_nickname}</div>
+                        <div className="text-sm text-gray-500">{settingsSummary(duel.settings)}</div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleAcceptDuel(duel.duel_id)}
+                          className="px-3 py-1 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm"
+                        >
+                          接受
+                        </button>
+                        <button
+                          onClick={() => handleRejectDuel(duel.duel_id)}
+                          className="px-3 py-1 bg-gray-200 text-gray-600 rounded-lg hover:bg-gray-300 transition-colors text-sm"
+                        >
+                          拒绝
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {showSearch && (
               <div className="mb-4">
                 <div className="flex gap-2">
@@ -266,8 +692,18 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
                       >
                         <div>
-                          <div className="font-medium text-gray-800">{userItem.nickname}</div>
-                          <div className="text-sm text-gray-500">{userItem.email}</div>
+                          <div className="flex items-center gap-2">
+                            <div className="font-medium text-gray-800">{userItem.nickname}</div>
+                            {userItem.status === 'friend' && (
+                              <span className={`inline-flex items-center gap-1 text-xs ${
+                                userItem.is_online ? 'text-green-600' : 'text-gray-400'
+                              }`}>
+                                <span className={`w-2 h-2 rounded-full ${userItem.is_online ? 'bg-green-500' : 'bg-gray-300'}`} />
+                                {userItem.is_online ? '在线' : '离线'}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-sm text-gray-500">{userItem.email || '未填写邮箱'}</div>
                         </div>
                         {userItem.status === 'none' && (
                           <button
@@ -284,7 +720,12 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                           <span className="text-yellow-600 text-sm">请求已发送</span>
                         )}
                         {userItem.status === 'received' && (
-                          <span className="text-blue-600 text-sm">待确认</span>
+                          <button
+                            onClick={() => userItem.request_id && handleAcceptRequest(userItem.request_id)}
+                            className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"
+                          >
+                            接受请求
+                          </button>
                         )}
                       </div>
                     ))}
@@ -304,7 +745,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     >
                       <div>
                         <div className="font-medium text-gray-800">{req.nickname}</div>
-                        <div className="text-sm text-gray-500">{req.email}</div>
+                        <div className="text-sm text-gray-500">{req.email || '未填写邮箱'}</div>
                       </div>
                       <div className="flex gap-2">
                         <button
@@ -334,11 +775,24 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                     className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold">
-                        {friend.nickname[0].toUpperCase()}
+                      <div className="relative">
+                        <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold">
+                          {friend.nickname[0].toUpperCase()}
+                        </div>
+                        <span
+                          className={`absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-white ${
+                            friend.is_online ? 'bg-green-500' : 'bg-gray-300'
+                          }`}
+                          title={friend.is_online ? '在线' : '离线'}
+                        />
                       </div>
                       <div>
-                        <div className="font-medium text-gray-800">{friend.nickname}</div>
+                        <div className="flex items-center gap-2">
+                          <div className="font-medium text-gray-800">{friend.nickname}</div>
+                          <span className={`text-xs ${friend.is_online ? 'text-green-600' : 'text-gray-400'}`}>
+                            {friend.is_online ? '在线' : '离线'}
+                          </span>
+                        </div>
                         <div className="text-xs text-gray-500">积分: {friend.total_score}</div>
                       </div>
                     </div>
@@ -347,11 +801,18 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         <MessageCircle size={20} />
                       </button>
                       <button
-                        onClick={() => handleChallengeFriend(friend.id)}
-                        className="px-3 py-1 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm flex items-center gap-1"
+                        onClick={() => openChallengeSettings(friend)}
+                        disabled={pendingChallenge?.status === 'pending'}
+                        className={`px-3 py-1 rounded-lg transition-colors text-sm flex items-center gap-1 ${
+                          pendingChallenge?.status === 'pending'
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-orange-500 text-white hover:bg-orange-600'
+                        }`}
                       >
                         <Swords size={16} />
-                        对战
+                        {pendingChallenge?.status === 'pending' && pendingChallenge.friendId === friend.id
+                          ? `${pendingChallenge.secondsLeft}s`
+                          : '对战'}
                       </button>
                     </div>
                   </div>
@@ -385,6 +846,163 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+      {challengeTarget && (
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                <SlidersHorizontal className="text-orange-600" size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-800">发起挑战</h2>
+                <p className="text-gray-500 text-sm">选择给 {challengeTarget.nickname} 的挑战内容</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 mb-5">
+              <label className="block">
+                <span className="text-sm font-semibold text-gray-700">词库来源</span>
+                <select
+                  value={challengeSettings.source_mode}
+                  onChange={(event) => updateSourceMode(event.target.value as ChallengeSourceMode)}
+                  className="mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-primary-500"
+                >
+                  <option value="official">官方词库</option>
+                  <option value="custom">我的词汇本</option>
+                  <option value="mixed">官方 + 我的词汇本</option>
+                </select>
+              </label>
+
+              {challengeSettings.source_mode !== 'custom' && (
+                <div>
+                  <div className="text-sm font-semibold text-gray-700 mb-2">官方难度</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {levels.map(level => (
+                      <button
+                        key={level.id}
+                        onClick={() => setChallengeOfficialLevel(level.id)}
+                        className={`px-3 py-3 rounded-lg border text-sm text-left transition-colors ${
+                          challengeSettings.official_levels.includes(level.id)
+                            ? 'border-orange-500 bg-orange-50 text-orange-700'
+                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                        }`}
+                      >
+                        <div className="font-semibold">{levelLabel(level.id)}</div>
+                        <div className="text-xs opacity-75">{level.name}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {challengeSettings.source_mode !== 'official' && (
+                <div>
+                  <div className="text-sm font-semibold text-gray-700 mb-2">我的词汇本</div>
+                  {vocabBooks.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {vocabBooks.map(book => (
+                        <button
+                          key={book.id}
+                          onClick={() => toggleChallengeBook(book.id)}
+                          className={`px-3 py-2 rounded-lg border text-sm transition-colors ${
+                            challengeSettings.book_ids.includes(book.id)
+                              ? 'border-primary-500 bg-primary-50 text-primary-700'
+                              : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                          }`}
+                        >
+                          {book.name} ({book.word_count})
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-sm text-gray-500">还没有词汇本，可以先到“词汇本”页面创建。</div>
+                  )}
+                </div>
+              )}
+
+              <div className="p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
+                当前设置：{settingsSummary({
+                  ...challengeSettings,
+                  book_names: vocabBooks
+                    .filter(book => challengeSettings.book_ids.includes(book.id))
+                    .map(book => book.name),
+                })}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setChallengeTarget(null)}
+                className="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-semibold"
+              >
+                取消
+              </button>
+              <button
+                onClick={() => handleChallengeFriend(challengeTarget.id)}
+                disabled={challengeSettings.source_mode === 'custom' && challengeSettings.book_ids.length === 0}
+                className={`flex-1 py-3 rounded-lg transition-colors font-semibold ${
+                  challengeSettings.source_mode === 'custom' && challengeSettings.book_ids.length === 0
+                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-orange-500 text-white hover:bg-orange-600'
+                }`}
+              >
+                发起挑战
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {incomingDuel && (
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                <Swords className="text-orange-600" size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-800">收到挑战邀请</h2>
+                <p className="text-gray-500 text-sm">{incomingDuel.challenger_nickname} 正在等你接受</p>
+              </div>
+            </div>
+
+            <div className="space-y-3 mb-5">
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <div className="text-xs text-gray-500 mb-1">词库来源</div>
+                <div className="font-semibold text-gray-800">{sourceLabel(incomingDuel.settings?.source_mode)}</div>
+              </div>
+              {incomingDuel.settings?.official_levels?.length ? (
+                <div className="p-3 bg-gray-50 rounded-lg">
+                  <div className="text-xs text-gray-500 mb-1">官方等级</div>
+                  <div className="font-semibold text-gray-800">
+                    {incomingDuel.settings.official_levels.map(levelLabel).join('、')}
+                  </div>
+                </div>
+              ) : null}
+              {incomingDuel.settings?.book_names?.length ? (
+                <div className="p-3 bg-gray-50 rounded-lg">
+                  <div className="text-xs text-gray-500 mb-1">词汇本</div>
+                  <div className="font-semibold text-gray-800">{incomingDuel.settings.book_names.join('、')}</div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => handleRejectDuel(incomingDuel.duel_id)}
+                className="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-semibold"
+              >
+                拒绝
+              </button>
+              <button
+                onClick={() => handleAcceptDuel(incomingDuel.duel_id)}
+                className="flex-1 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-semibold"
+              >
+                接受并开始
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

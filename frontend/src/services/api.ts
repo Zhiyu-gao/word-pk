@@ -4,15 +4,28 @@ import type {
   User,
   GameStartResponse,
   GameAnswerResponse,
+  DuelStartResponse,
+  ChallengeSettings,
   GameRecord,
   RankingItem,
   LoginRequest,
   RegisterRequest,
   AuthResponse,
   ApiResponse,
+  VocabBook,
+  VocabBookDetail,
+  CheckInStatus,
+  CheckInResult,
+  RewardPrize,
+  RewardPrizeList,
+  RewardPrizeMutation,
+  RewardRedeemResult,
+  RewardRedemption,
+  BoardMessage,
+  BoardMessageList,
 } from '../types';
 
-const API_BASE_URL = 'http://localhost:8001/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -22,12 +35,30 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const detail = error.response?.data?.detail;
+      const sentAuth = error.config?.headers?.Authorization || error.config?.headers?.authorization;
+      const sentToken = typeof sentAuth === 'string' ? sentAuth.replace('Bearer ', '') : '';
+      const currentToken = sessionStorage.getItem('token');
+      if (detail === '无效的认证令牌' && sentToken && sentToken === currentToken) {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
+        window.dispatchEvent(new CustomEvent('auth-expired', { detail }));
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthResponse> => {
@@ -41,7 +72,7 @@ export const authApi = {
   },
 
   getMe: async (): Promise<ApiResponse<User>> => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     const response = await api.get('/auth/me', {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -62,6 +93,47 @@ export const wordApi = {
 
   getRandomWords: async (params?: { count?: number; level?: number }): Promise<ApiResponse<Word[]>> => {
     const response = await api.get('/words/random', { params });
+    return response.data;
+  },
+
+  getRandomWordsBySource: async (params?: {
+    count?: number;
+    level?: number;
+    source_mode?: string;
+    book_ids?: number[];
+    review?: boolean;
+  }): Promise<ApiResponse<Word[]>> => {
+    const response = await api.get('/words/random/source', {
+      params: {
+        count: params?.count,
+        level: params?.level,
+        source_mode: params?.source_mode,
+        book_ids: params?.book_ids?.join(','),
+        review: params?.review,
+      },
+    });
+    return response.data;
+  },
+};
+
+export const vocabBookApi = {
+  list: async (): Promise<ApiResponse<VocabBook[]>> => {
+    const response = await api.get('/vocab-books/');
+    return response.data;
+  },
+
+  create: async (data: { name: string; description?: string }): Promise<ApiResponse<VocabBook>> => {
+    const response = await api.post('/vocab-books/', data);
+    return response.data;
+  },
+
+  get: async (bookId: number): Promise<ApiResponse<VocabBookDetail>> => {
+    const response = await api.get(`/vocab-books/${bookId}`);
+    return response.data;
+  },
+
+  addWord: async (bookId: number, data: { word: string; meaning: string; phonetic?: string; example?: string }): Promise<ApiResponse<Word>> => {
+    const response = await api.post(`/vocab-books/${bookId}/words`, data);
     return response.data;
   },
 };
@@ -92,18 +164,79 @@ export const gameApi = {
   },
 };
 
+export const checkInApi = {
+  status: async (): Promise<ApiResponse<CheckInStatus>> => {
+    const response = await api.get('/check-in/status');
+    return response.data;
+  },
+
+  sign: async (): Promise<ApiResponse<CheckInResult>> => {
+    const response = await api.post('/check-in/');
+    return response.data;
+  },
+};
+
+export const rewardApi = {
+  prizes: async (): Promise<ApiResponse<RewardPrizeList>> => {
+    const response = await api.get('/rewards/prizes');
+    return response.data;
+  },
+
+  history: async (): Promise<ApiResponse<RewardRedemption[]>> => {
+    const response = await api.get('/rewards/history');
+    return response.data;
+  },
+
+  redeem: async (prizeId: string): Promise<ApiResponse<RewardRedeemResult>> => {
+    const response = await api.post(`/rewards/redeem/${prizeId}`);
+    return response.data;
+  },
+
+  adminPrizes: async (): Promise<ApiResponse<RewardPrize[]>> => {
+    const response = await api.get('/rewards/admin/prizes');
+    return response.data;
+  },
+
+  createPrize: async (data: RewardPrizeMutation): Promise<ApiResponse<RewardPrize>> => {
+    const response = await api.post('/rewards/admin/prizes', data);
+    return response.data;
+  },
+
+  updatePrizeStatus: async (prizeId: string, isActive: boolean): Promise<ApiResponse<RewardPrize>> => {
+    const response = await api.put(`/rewards/admin/prizes/${prizeId}/status`, { is_active: isActive });
+    return response.data;
+  },
+};
+
+export const boardApi = {
+  list: async (params?: { page?: number; limit?: number }): Promise<ApiResponse<BoardMessageList>> => {
+    const response = await api.get('/board/messages', { params });
+    return response.data;
+  },
+
+  create: async (content: string): Promise<ApiResponse<BoardMessage>> => {
+    const response = await api.post('/board/messages', { content });
+    return response.data;
+  },
+
+  delete: async (messageId: number): Promise<ApiResponse<{ id: number }>> => {
+    const response = await api.delete(`/board/messages/${messageId}`);
+    return response.data;
+  },
+};
+
 export const friendApi = {
-  addFriend: async (friendId: number): Promise<ApiResponse<{ message: string }>> => {
+  addFriend: async (friendId: number): Promise<ApiResponse<{ request_id: number; friend_id: number; status: string }>> => {
     const response = await api.post(`/friend/add?friend_id=${friendId}`);
     return response.data;
   },
 
-  acceptRequest: async (requestId: number): Promise<ApiResponse<{ message: string }>> => {
+  acceptRequest: async (requestId: number): Promise<ApiResponse<{ friend: User }>> => {
     const response = await api.post(`/friend/accept/${requestId}`);
     return response.data;
   },
 
-  rejectRequest: async (requestId: number): Promise<ApiResponse<{ message: string }>> => {
+  rejectRequest: async (requestId: number): Promise<ApiResponse<{ request_id: number }>> => {
     const response = await api.post(`/friend/reject/${requestId}`);
     return response.data;
   },
@@ -118,35 +251,50 @@ export const friendApi = {
     return response.data;
   },
 
-  getRequests: async (): Promise<ApiResponse<{ id: number; user_id: number; nickname: string; email: string; avatar: string | null; created_at: string }[]>> => {
+  getRequests: async (): Promise<ApiResponse<{ id: number; user_id: number; nickname: string; email?: string | null; avatar: string | null; created_at: string }[]>> => {
     const response = await api.get('/friend/requests');
     return response.data;
   },
 
-  searchUsers: async (keyword: string): Promise<ApiResponse<{ id: number; nickname: string; email: string; status: string }[]>> => {
+  searchUsers: async (keyword: string): Promise<ApiResponse<{ id: number; nickname: string; email?: string | null; status: string; is_online?: boolean; request_id?: number | null }[]>> => {
     const response = await api.get(`/friend/search?keyword=${keyword}`);
     return response.data;
   },
 };
 
 export const duelApi = {
-  challenge: async (friendId: number): Promise<ApiResponse<{ duel_id: number; message: string }>> => {
-    const response = await api.post(`/duel/challenge/${friendId}`);
+  challenge: async (friendId: number, settings?: ChallengeSettings): Promise<ApiResponse<{ duel_id: number; challenger_id: number; challenger_nickname: string; challenged_id: number; challenged_nickname: string; status: string; created_at: string; settings?: ChallengeSettings; existing?: boolean }>> => {
+    const response = await api.post(`/duel/challenge/${friendId}`, settings || {});
     return response.data;
   },
 
-  accept: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string }>> => {
+  accept: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string; settings?: ChallengeSettings }>> => {
     const response = await api.post(`/duel/accept/${duelId}`);
     return response.data;
   },
 
-  start: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string; challenger: { id: number; nickname: string }; challenged: { id: number; nickname: string }; rounds: { round_number: number; word_id: number; word: string; meaning: string; phonetic: string; time_limit: number }[] }>> => {
+  reject: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string }>> => {
+    const response = await api.post(`/duel/reject/${duelId}`);
+    return response.data;
+  },
+
+  cancel: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string }>> => {
+    const response = await api.post(`/duel/cancel/${duelId}`);
+    return response.data;
+  },
+
+  forfeit: async (duelId: number): Promise<ApiResponse<{ duel_id: number; status: string; winner: number | null }>> => {
+    const response = await api.post(`/duel/forfeit/${duelId}`);
+    return response.data;
+  },
+
+  start: async (duelId: number): Promise<ApiResponse<DuelStartResponse>> => {
     const response = await api.post(`/duel/start/${duelId}`);
     return response.data;
   },
 
-  answer: async (duelId: number, roundNumber: number, answer: string): Promise<ApiResponse<{ duel_id: number; round_number: number; is_correct: boolean; challenger_score: number; challenged_score: number; status: string; is_completed: boolean }>> => {
-    const response = await api.post(`/duel/answer/${duelId}`, { round_number: roundNumber, answer });
+  answer: async (duelId: number, roundNumber: number, answer?: string, timeLeft = 0): Promise<ApiResponse<{ duel_id: number; round_number: number; is_correct: boolean; score: number; time_bonus: number; challenger_score: number; challenged_score: number; status: string; is_completed: boolean }>> => {
+    const response = await api.post(`/duel/answer/${duelId}`, { round_number: roundNumber, answer, time_left: timeLeft });
     return response.data;
   },
 
@@ -160,7 +308,7 @@ export const duelApi = {
     return response.data;
   },
 
-  pending: async (): Promise<ApiResponse<{ duel_id: number; challenger_id: number; challenger_nickname: string; created_at: string }[]>> => {
+  pending: async (): Promise<ApiResponse<{ duel_id: number; challenger_id: number; challenger_nickname: string; created_at: string; settings?: ChallengeSettings }[]>> => {
     const response = await api.get('/duel/pending');
     return response.data;
   },
@@ -188,7 +336,7 @@ export interface UserDetailResponse {
 }
 
 export const adminApi = {
-  getUsers: async (params?: { page?: number; limit?: number; role?: string }): Promise<ApiResponse<{ users: UserWithLoginInfo[]; total: number; page: number; limit: number }>> => {
+  getUsers: async (params?: { page?: number; limit?: number; role?: string }): Promise<ApiResponse<{ users: UserWithLoginInfo[]; total: number; all_total: number; online_total: number; admin_total: number; user_total: number; page: number; limit: number }>> => {
     const response = await api.get('/admin/users', { params });
     return response.data;
   },
