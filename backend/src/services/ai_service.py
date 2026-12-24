@@ -1,6 +1,6 @@
-"""本地大模型（Qwen3.5-0.8B）调用封装。
+"""本地大模型调用封装（OpenAI 兼容接口）。
 
-模型由 mlx_lm.server 以 OpenAI 兼容接口暴露，默认地址 http://127.0.0.1:8081/v1。
+支持 Ollama（默认 11434 端口）或 mlx_lm.server（8081 端口）等本地推理服务；
 所有调用都带超时与降级：模型服务未启动或超时，AI 对手会退化为规则出题，保证对局不中断。
 """
 from __future__ import annotations
@@ -37,6 +37,16 @@ AI_LEVELS = {
 _status_cache: dict = {"at": 0.0, "value": None}
 
 
+def _engine_label(base_url: str) -> str:
+    """根据服务地址推断推理引擎名称，避免状态页把 Ollama 误标成 MLX。"""
+    lowered = (base_url or "").lower()
+    if ":11434" in lowered or "ollama" in lowered:
+        return "Ollama (OpenAI 兼容接口)"
+    if "mlx" in lowered or ":8081" in lowered:
+        return "MLX (mlx_lm.server)"
+    return "本地 OpenAI 兼容服务"
+
+
 def _request_json(method: str, path: str, payload: dict | None = None, timeout: float = 20.0) -> dict:
     url = f"{AI_BASE_URL}{path}"
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -59,7 +69,7 @@ def get_ai_status(force: bool = False) -> dict:
     result = {
         "online": False,
         "enabled": AI_ENABLED,
-        "engine": "MLX (mlx_lm.server)",
+        "engine": _engine_label(AI_BASE_URL),
         "base_url": AI_BASE_URL,
         "model": AI_MODEL,
         "models": [],

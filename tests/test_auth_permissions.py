@@ -61,3 +61,14 @@ def test_admin_user_list_contains_test_accounts(accounts):
     assert accounts["admin_id"] in ids
     assert accounts["user_id"] in ids
     assert body["data"]["admin_total"] >= 1
+
+def test_ai_status_reports_real_engine():
+    body = requests.get(BASE + "/api/ai/status", timeout=15).json()
+    assert body.get("success") is True
+    data = body.get("data") or {}
+    base_url = (data.get("base_url") or "").lower()
+    engine = data.get("engine") or ""
+    assert data.get("online") is True, f"local AI service should be online: {data}"
+    assert isinstance(data.get("models"), list) and data["models"]
+    if ":11434" in base_url or "ollama" in base_url:
+        assert "Ollama" in engine and "MLX" not in engine, f"wrong engine label: {engine}"
