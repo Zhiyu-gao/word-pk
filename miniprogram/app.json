@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/ai-battle/ai-battle",
+    "pages/ai-challenge/ai-challenge",
+    "pages/ai-run/ai-run",
+    "pages/duel/duel",
+    "pages/duel-battle/duel-battle",
+    "pages/mistakes/mistakes",
+    "pages/vocab-books/vocab-books",
+    "pages/study/study",
+    "pages/ranking/ranking",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#4f46e5",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "单词大作战",
+    "backgroundColor": "#eef2ff",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#64748b",
+    "selectedColor": "#4f46e5",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/duel/duel",
+        "text": "对战"
+      },
+      {
+        "pagePath": "pages/mistakes/mistakes",
+        "text": "错题本"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "resizable": true
+}

@@ -1,0 +1,174 @@
+<view class="page">
+  <view class="hero duel-hero">
+    <view class="hero-title">⚔️ 好友对战</view>
+    <view class="hero-sub">与 Web 端实时互通：电脑上发来的挑战会实时推到手机</view>
+    <view class="hero-stats">
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{friends.length}}</view>
+        <view class="hero-stat-label">好友</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{pendingDuels.length}}</view>
+        <view class="hero-stat-label">收到挑战</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{requests.length}}</view>
+        <view class="hero-stat-label">好友申请</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-box">{{error}}</view>
+
+  <!-- 收到的挑战 -->
+  <view class="card" wx:if="{{pendingDuels.length > 0}}">
+    <view class="card-title">📨 收到的挑战</view>
+    <view class="list-item" wx:for="{{pendingDuels}}" wx:key="duel_id">
+      <view class="strong">{{item.challenger_nickname}} 向你发起挑战</view>
+      <view class="muted mt-8">{{item.settingsText}}</view>
+      <view class="flex mt-16">
+        <button class="btn btn-sm btn-orange mr-12" data-id="{{item.duel_id}}" bindtap="acceptPending">接受并开始</button>
+        <button class="btn btn-sm btn-light" data-id="{{item.duel_id}}" bindtap="rejectPending">拒绝</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 好友申请 -->
+  <view class="card" wx:if="{{requests.length > 0}}">
+    <view class="card-title">👋 好友申请</view>
+    <view class="list-item" wx:for="{{requests}}" wx:key="id">
+      <view class="flex items-center justify-between">
+        <view class="flex-1">
+          <view class="strong">{{item.nickname}}</view>
+          <view class="muted">{{item.email || '未填写邮箱'}}</view>
+        </view>
+        <view class="flex">
+          <button class="btn btn-sm btn-primary mr-12" data-id="{{item.id}}" bindtap="acceptRequest">同意</button>
+          <button class="btn btn-sm btn-light" data-id="{{item.id}}" bindtap="rejectRequest">拒绝</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 好友列表 -->
+  <view class="card">
+    <view class="flex items-center justify-between mb-16">
+      <view class="card-title" style="margin-bottom: 0;">👥 我的好友（{{friends.length}}）</view>
+      <button class="btn btn-sm btn-outline" bindtap="toggleSearch">{{showSearch ? '收起搜索' : '＋ 添加好友'}}</button>
+    </view>
+
+    <view wx:if="{{showSearch}}" class="search-box">
+      <view class="flex">
+        <input class="input flex-1 search-input" placeholder="输入昵称或邮箱" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="doSearch" />
+        <button class="btn btn-sm btn-primary search-btn" bindtap="doSearch">{{searching ? '搜索中' : '搜索'}}</button>
+      </view>
+      <view class="list-item" wx:for="{{searchResults}}" wx:key="id">
+        <view class="flex items-center justify-between">
+          <view class="flex-1">
+            <view class="strong">{{item.nickname}}</view>
+            <view class="muted">{{item.email || '未填写邮箱'}}{{item.statusLabel ? ' · ' + item.statusLabel : ''}}</view>
+          </view>
+          <button
+            wx:if="{{item.status === 'none'}}"
+            class="btn btn-sm btn-primary"
+            data-id="{{item.id}}"
+            bindtap="addFriend"
+          >加好友</button>
+          <button
+            wx:elif="{{item.status === 'received'}}"
+            class="btn btn-sm btn-primary"
+            data-request-id="{{item.request_id}}"
+            bindtap="acceptSearchItem"
+          >同意申请</button>
+          <view wx:elif="{{item.status === 'friend'}}" class="tag tag-green">已是好友</view>
+          <view wx:else class="tag">已申请</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{friends.length === 0}}" class="empty">
+      还没有好友。点右上角「添加好友」按昵称或邮箱搜索；对方在 Web 端或小程序端同意后即可对战。
+    </view>
+
+    <view class="friend-item" wx:for="{{friends}}" wx:key="id">
+      <view class="avatar {{item.isOnline ? 'avatar-online' : ''}}">{{item.initial}}</view>
+      <view class="flex-1 friend-info">
+        <view class="flex items-center">
+          <view class="strong friend-name">{{item.nickname}}</view>
+          <view class="online-dot {{item.isOnline ? 'online' : ''}}"></view>
+          <text class="small muted">{{item.isOnline ? '在线' : '离线'}}</text>
+        </view>
+        <view class="small muted mt-8">积分 {{item.total_score || 0}} · 胜场 {{item.win_count || 0}} / 共 {{item.total_games || 0}} 局</view>
+      </view>
+      <button class="btn btn-sm btn-orange" data-id="{{item.id}}" bindtap="challengeFriend">对战</button>
+    </view>
+  </view>
+
+  <!-- 对战记录 -->
+  <view class="card" wx:if="{{history.length > 0}}">
+    <view class="card-title">📜 最近对战记录</view>
+    <view class="history-row" wx:for="{{history}}" wx:key="duel_id">
+      <view class="tag {{item.resultClass}}">{{item.resultText}}</view>
+      <view class="flex-1 history-main">
+        <view class="strong">VS {{item.opponent_nickname}}</view>
+        <view class="small muted">{{item.completedAtText}}</view>
+      </view>
+      <view class="strong">{{item.scoreText}}</view>
+    </view>
+  </view>
+
+  <!-- 发起挑战弹窗 -->
+  <view wx:if="{{challengeTarget}}" class="mask" bindtap="closeChallenge">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <view class="card-title" style="margin-bottom: 0;">挑战 {{challengeTarget.nickname}}</view>
+        <text class="muted" bindtap="closeChallenge">关闭</text>
+      </view>
+      <view class="sheet-body">
+        <view class="section-label">词库来源</view>
+        <view class="chip-grid">
+          <view
+            wx:for="{{sourceModes}}"
+            wx:key="value"
+            class="chip {{settings.source_mode === item.value ? 'chip-active' : ''}}"
+            data-mode="{{item.value}}"
+            bindtap="chooseSource"
+          >{{item.label}}</view>
+        </view>
+
+        <view wx:if="{{settings.source_mode === 'official' || settings.source_mode === 'mixed'}}">
+          <view class="section-label mt-12">官方难度（可多选）</view>
+          <view class="chip-grid">
+            <view
+              wx:for="{{levelOptions}}"
+              wx:key="id"
+              class="chip {{item.active ? 'chip-active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="toggleLevel"
+            >{{item.name}} · {{item.desc}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{settings.source_mode === 'custom' || settings.source_mode === 'mixed'}}">
+          <view class="section-label mt-12">我的词汇本（可多选，✨ 为 AI 强化词库）</view>
+          <view wx:if="{{bookOptions.length > 0}}" class="chip-grid">
+            <view
+              wx:for="{{bookOptions}}"
+              wx:key="id"
+              class="chip {{item.picked ? 'chip-active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="toggleBook"
+            >{{item.displayName}} ({{item.word_count}})</view>
+          </view>
+          <view wx:else class="muted">还没有词汇本，可到「错题本」页生成 AI 强化词库，或到「词汇本」页创建。</view>
+        </view>
+
+        <view wx:if="{{settingsHint}}" class="notice notice-indigo mt-16">{{settingsHint}}</view>
+      </view>
+      <view class="sheet-foot">
+        <button class="btn btn-light flex-1 mr-12" bindtap="closeChallenge">取消</button>
+        <button class="btn btn-orange flex-1 {{canSubmit ? '' : 'btn-disabled'}}" bindtap="confirmChallenge">{{sending ? '发送中...' : '发起挑战'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

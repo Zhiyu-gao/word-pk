@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+frontend/dist/
+frontend/build/
+
+# Database
+*.db
+*.sqlite
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 词库持续生成器的运行时文件（状态、日志、PID、备份库）
+backend/wordgen/
+
+# CI / test artifacts
+.pytest_cache/
+**/.pytest_cache/
+._*
+*.bak*
+*.bak-*
+*.docx
+docs/

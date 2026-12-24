@@ -1,0 +1,99 @@
+<view class="page">
+  <view class="hero vocab-hero">
+    <view class="hero-title">📚 我的词汇本</view>
+    <view class="hero-sub">自建词库 + AI 错题强化词库都在这里；对战和 AI 对战时可选「我的词汇本」出题</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-box">{{error}}</view>
+
+  <view class="card">
+    <button class="btn btn-primary" bindtap="toggleCreate">{{showCreate ? '收起' : '＋ 新建词汇本'}}</button>
+    <view wx:if="{{showCreate}}" class="panel mt-16">
+      <input class="input" placeholder="词汇本名称，如 考研核心词" value="{{createForm.name}}" data-field="name" bindinput="onCreateInput" />
+      <input class="input" placeholder="简介（选填）" value="{{createForm.description}}" data-field="description" bindinput="onCreateInput" />
+      <button class="btn btn-primary" bindtap="submitCreate">{{submitting ? '创建中...' : '创建'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">加载中...</view>
+
+  <view wx:elif="{{books.length === 0}}" class="card">
+    <view class="empty">还没有词汇本。可以点上面新建一本，或到「错题本」页让 AI 根据错题生成一本强化词库。</view>
+    <view class="flex justify-center">
+      <button class="btn btn-sm btn-outline mr-12" bindtap="goMistakes">去错题本生成 AI 词库</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="card book-card" wx:for="{{books}}" wx:key="id">
+      <view class="flex items-start justify-between" data-id="{{item.id}}" bindtap="toggleExpand">
+        <view class="flex-1">
+          <view class="flex items-center flex-wrap">
+            <view class="strong book-name">{{item.displayName}}</view>
+            <view wx:if="{{item.isAi}}" class="tag tag-orange mr-12">AI 生成</view>
+            <view class="tag tag-indigo">{{item.word_count}} 词</view>
+          </view>
+          <view class="muted mt-8">{{item.description || '暂无简介'}}</view>
+          <view wx:if="{{item.comment}}" class="small text-orange mt-8">🤖 {{item.comment}}</view>
+        </view>
+        <view class="muted expand-text">{{expandedId === item.id ? '收起' : '查看'}}</view>
+      </view>
+
+      <view wx:if="{{expandedId === item.id}}" class="detail-box">
+        <view wx:if="{{detailLoading}}" class="muted">加载中...</view>
+        <block wx:elif="{{detail}}">
+          <view class="word-row" wx:for="{{detail.words}}" wx:key="key">
+            <view class="flex-1">
+              <view class="strong">{{item.word}} <text wx:if="{{item.phonetic}}" class="small muted">{{item.phonetic}}</text></view>
+              <view class="small muted">{{item.meaning}}</view>
+            </view>
+            <view class="tag">Lv.{{item.level}}</view>
+          </view>
+          <view wx:if="{{detail.words.length === 0}}" class="muted">这本词汇本还是空的，在下面加几个词吧。</view>
+
+          <view class="divider"></view>
+          <view class="flex items-center justify-between">
+            <view class="section-label" style="margin:0;">📷 手写生词本拍照导入</view>
+            <button class="btn btn-sm btn-outline" bindtap="toggleOcr">{{showOcr ? '收起' : '拍照/选图'}}</button>
+          </view>
+          <view wx:if="{{showOcr}}" class="panel panel-indigo mt-12">
+            <view class="flex items-center justify-between">
+              <view class="small muted">本地 Qwen3.5-4B 识别手写英文单词，词库自动纠错，确认后加入本词汇本</view>
+              <view class="tag {{ocrOnline ? 'tag-green' : 'tag-amber'}}">{{ocrOnline === null ? '检测中' : (ocrOnline ? '模型在线' : '模型未启动')}}</view>
+            </view>
+            <button wx:if="{{!ocrRecognizing}}" class="btn btn-sm btn-primary mt-12" bindtap="chooseOcrImage">{{ocrItems.length > 0 ? '重新选一张照片' : '拍照 / 从相册选择'}}</button>
+            <view wx:if="{{ocrRecognizing}}" class="notice notice-indigo mt-12">正在识别手写单词（约 3-8 秒）...</view>
+            <view wx:if="{{ocrError}}" class="error-box mt-12">{{ocrError}}</view>
+            <view wx:if="{{ocrItems.length > 0}}" class="mt-12">
+              <view class="notice notice-green">{{ocrNote}}</view>
+              <view class="ocr-row" wx:for="{{ocrItems}}" wx:key="key">
+                <view class="ocr-check {{item.checked ? 'on' : ''}}" data-index="{{index}}" bindtap="toggleOcrItem">{{item.checked ? '✓' : ''}}</view>
+                <view class="ocr-fields">
+                  <input class="input ocr-word {{item.checked ? '' : 'ocr-off'}}" value="{{item.word}}" data-index="{{index}}" bindinput="onOcrWordInput" />
+                  <input class="input ocr-meaning {{item.checked ? '' : 'ocr-off'}}" value="{{item.meaning}}" placeholder="{{item.inDictionary ? '中文释义（可留空使用词库释义）' : '词库外单词，请补中文释义（必填）'}}" data-index="{{index}}" bindinput="onOcrMeaningInput" />
+                  <view class="flex flex-wrap mt-8">
+                    <view class="tag {{item.inDictionary ? '' : 'tag-orange'}} mr-12">{{item.levelName || (item.inDictionary ? '词库词' : '词库外')}}</view>
+                    <view wx:if="{{item.correctedFrom}}" class="tag tag-indigo mr-12">已纠正：{{item.correctedFrom}}</view>
+                  </view>
+                </view>
+                <view class="ocr-del" data-index="{{index}}" bindtap="removeOcrItem">✕</view>
+              </view>
+              <button class="btn btn-sm btn-primary mt-12" bindtap="submitOcrImport">{{ocrImporting ? '导入中...' : '确认导入选中的 ' + ocrCheckedCount + ' 个词到本词汇本'}}</button>
+              <button class="btn btn-sm btn-light mt-12" bindtap="resetOcr">清空重来</button>
+            </view>
+          </view>
+
+          <view class="divider"></view>
+          <view class="section-label">往这本词汇本里加词</view>
+          <input class="input" placeholder="英文单词（必填）" value="{{addWordForm.word}}" data-field="word" bindinput="onWordInput" />
+          <input class="input" placeholder="中文释义（必填）" value="{{addWordForm.meaning}}" data-field="meaning" bindinput="onWordInput" />
+          <input class="input" placeholder="音标（选填）" value="{{addWordForm.phonetic}}" data-field="phonetic" bindinput="onWordInput" />
+          <input class="input" placeholder="例句（选填）" value="{{addWordForm.example}}" data-field="example" bindinput="onWordInput" />
+          <button class="btn btn-sm btn-primary" bindtap="submitAddWord">{{submitting ? '保存中...' : '加入词汇本'}}</button>
+        </block>
+      </view>
+    </view>
+  </block>
+
+  <button class="btn btn-light mt-16" bindtap="goIndex">去首页选词库开始对战</button>
+</view>

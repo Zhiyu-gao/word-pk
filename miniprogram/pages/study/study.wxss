@@ -1,0 +1,86 @@
+.study-hero {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  box-shadow: 0 12rpx 32rpx rgba(59, 130, 246, 0.25);
+}
+.flash-card {
+  min-height: 420rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48rpx 32rpx;
+}
+.flash-word {
+  font-size: 72rpx;
+  font-weight: 800;
+  color: #1f2937;
+  line-height: 1.25;
+  word-break: break-all;
+}
+.flash-phonetic {
+  color: #6b7280;
+  font-size: 30rpx;
+  margin-top: 12rpx;
+}
+.flash-tip {
+  margin-top: 40rpx;
+  color: #9ca3af;
+  font-size: 24rpx;
+}
+.flash-back {
+  width: 100%;
+  margin-top: 8rpx;
+}
+.flash-meaning {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #4338ca;
+  margin-top: 8rpx;
+}
+.flash-example {
+  margin-top: 20rpx;
+  color: #4b5563;
+  font-size: 26rpx;
+  text-align: left;
+  background: #f9fafb;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+.study-btn {
+  height: 92rpx !important;
+  font-size: 30rpx !important;
+  border-radius: 22rpx !important;
+}
+.stat-row {
+  display: flex;
+}
+.stat-box {
+  flex: 1;
+  border-radius: 20rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  margin-right: 16rpx;
+}
+.stat-box:last-child {
+  margin-right: 0;
+}
+.stat-green { background: #ecfdf5; }
+.stat-orange { background: #fff7ed; }
+.stat-num {
+  font-size: 44rpx;
+  font-weight: 800;
+}
+.stat-green .stat-num { color: #16a34a; }
+.stat-orange .stat-num { color: #ea580c; }
+.stat-label {
+  font-size: 22rpx;
+  color: #6b7280;
+}
+.unknown-row {
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.unknown-row:last-child {
+  border-bottom: none;
+}

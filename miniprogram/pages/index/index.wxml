@@ -1,0 +1,161 @@
+<view class="page">
+  <view class="hero">
+    <view class="flex items-center justify-between">
+      <view>
+        <view class="hero-title">{{user ? user.nickname : '单词大作战'}}</view>
+        <view class="hero-sub">{{aiStatusText}}</view>
+      </view>
+      <view class="hero-badge">多端同步</view>
+    </view>
+    <view class="hero-stats" wx:if="{{user}}">
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{user.total_score || 0}}</view>
+        <view class="hero-stat-label">总积分</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{winRateText}}</view>
+        <view class="hero-stat-label">胜率</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-num">{{user.streak || 0}}</view>
+        <view class="hero-stat-label">连胜</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收到的挑战 -->
+  <view class="card" wx:if="{{pendingChallenges.length > 0}}">
+    <view class="card-title">⚔️ 收到的挑战</view>
+    <view class="list-item" wx:for="{{pendingChallenges}}" wx:key="duel_id">
+      <view class="flex items-center justify-between">
+        <view class="flex-1">
+          <view class="strong">{{item.challenger_nickname}} 向你发起挑战</view>
+          <view class="muted mt-8">词库来源：{{item.sourceLabel}}</view>
+        </view>
+      </view>
+      <view class="flex mt-16">
+        <button class="btn btn-sm btn-orange mr-12" data-id="{{item.duel_id}}" bindtap="acceptChallenge">接受并开始</button>
+        <button class="btn btn-sm btn-light" data-id="{{item.duel_id}}" bindtap="rejectChallenge">拒绝</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 好友申请 -->
+  <view class="card" wx:if="{{friendRequests.length > 0}}">
+    <view class="card-title">👋 好友申请</view>
+    <view class="list-item" wx:for="{{friendRequests}}" wx:key="id">
+      <view class="flex items-center justify-between">
+        <view class="flex-1">
+          <view class="strong">{{item.nickname}}</view>
+          <view class="muted">{{item.email || '未填写邮箱'}}</view>
+        </view>
+        <view class="flex">
+          <button class="btn btn-sm btn-primary mr-12" data-id="{{item.id}}" bindtap="acceptFriendRequest">同意</button>
+          <button class="btn btn-sm btn-light" data-id="{{item.id}}" bindtap="rejectFriendRequest">拒绝</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选词库难度 -->
+  <view class="card">
+    <view class="card-title">🎯 选择词库难度</view>
+    <view class="chip-grid">
+      <view
+        wx:for="{{levels}}"
+        wx:key="id"
+        class="chip level-chip {{selectedLevel === item.id ? 'chip-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectLevel"
+      >
+        <view>{{item.name}}</view>
+        <view class="small level-chip-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="muted">当前只对「官方词库」生效；选错题本或词汇本时以对应词库为准。</view>
+  </view>
+
+  <!-- AI 对战配置 -->
+  <view class="card">
+    <view class="card-title">🤖 AI 对战设置</view>
+
+    <view class="section-label">AI 对战词库</view>
+    <view class="chip-grid">
+      <view
+        wx:for="{{aiSources}}"
+        wx:key="value"
+        class="chip source-chip {{aiSourceMode === item.value ? 'chip-active' : ''}}"
+        data-mode="{{item.value}}"
+        bindtap="selectAiSource"
+      >
+        <view>{{item.label}}</view>
+        <view class="small level-chip-desc">{{item.hint}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{aiSourceMode === 'custom'}}" class="mt-8">
+      <view wx:if="{{vocabBooks.length > 0}}" class="chip-grid">
+        <view
+          wx:for="{{vocabBooks}}"
+          wx:key="id"
+          class="chip {{aiBookId === item.id ? 'chip-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectAiBook"
+        >{{item.displayName}} ({{item.word_count}})</view>
+      </view>
+      <view wx:else class="muted">还没有词汇本，可到「错题本」页生成 AI 强化词库，或到「词汇本」页创建。</view>
+    </view>
+    <view wx:if="{{aiSourceMode === 'mistakes'}}" class="notice mt-8">
+      将用错题本里「待巩固」的词出题（最多 10 题，不足按实际数量开局），答错自动收录。当前待巩固 {{mistakesActive}} 个。
+    </view>
+
+    <view class="section-label mt-24">AI 对手强度</view>
+    <view class="chip-grid">
+      <view
+        wx:for="{{aiLevels}}"
+        wx:key="level"
+        class="chip level-chip {{aiLevel === item.level ? 'chip-active' : ''}}"
+        data-level="{{item.level}}"
+        bindtap="selectAiLevel"
+      >
+        <view>Lv.{{item.level}} {{item.name}}</view>
+        <view class="small level-chip-desc">{{item.title}}</view>
+      </view>
+    </view>
+    <view class="muted">{{aiLevelDesc}}</view>
+
+    <button class="btn btn-primary-o mt-24 {{canStartAi ? '' : 'btn-disabled'}}" bindtap="startAiBattle">开始 AI 对战</button>
+    <button class="btn btn-orange mt-16" bindtap="goAiChallenge">🏆 AI 闯关</button>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-grid">
+    <view class="quick-item" bindtap="goMistakes">
+      <view class="quick-icon quick-pink">📕</view>
+      <view class="quick-label">错题本</view>
+      <view class="quick-desc">待巩固 {{mistakesActive}}</view>
+    </view>
+    <view class="quick-item" bindtap="goVocabBooks">
+      <view class="quick-icon quick-indigo">📚</view>
+      <view class="quick-label">词汇本</view>
+      <view class="quick-desc">{{vocabBooks.length}} 本</view>
+    </view>
+    <view class="quick-item" bindtap="goStudy">
+      <view class="quick-icon quick-blue">🔤</view>
+      <view class="quick-label">学习模式</view>
+      <view class="quick-desc">卡片背词</view>
+    </view>
+    <view class="quick-item" bindtap="goDuel">
+      <view class="quick-icon quick-orange">⚔️</view>
+      <view class="quick-label">好友对战</view>
+      <view class="quick-desc">{{friendsCount}} 位好友</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="flex items-center justify-between" bindtap="goRanking">
+      <view class="strong">🏅 排行榜</view>
+      <text class="muted">查看全部 ›</text>
+    </view>
+  </view>
+</view>

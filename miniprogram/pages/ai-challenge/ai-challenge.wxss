@@ -1,0 +1,40 @@
+.challenge-hero {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  box-shadow: 0 12rpx 32rpx rgba(239, 68, 68, 0.25);
+}
+.stage-card {
+  margin-bottom: 20rpx;
+}
+.stage-locked {
+  opacity: 0.62;
+}
+.stage-no {
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+.stage-name {
+  font-size: 32rpx;
+}
+.stage-right {
+  text-align: right;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+.stars {
+  color: #f59e0b;
+  font-size: 30rpx;
+  letter-spacing: 4rpx;
+}
+.stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+}
+.stage-meta .tag {
+  margin: 0 12rpx 10rpx 0;
+}

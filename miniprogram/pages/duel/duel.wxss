@@ -1,0 +1,111 @@
+.duel-hero {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  box-shadow: 0 12rpx 32rpx rgba(239, 68, 68, 0.25);
+}
+.search-box {
+  background: #f9fafb;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+.search-input {
+  margin-bottom: 0;
+  margin-right: 12rpx;
+}
+.search-btn {
+  flex-shrink: 0;
+  height: 76rpx !important;
+}
+.friend-item {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.friend-item:last-child {
+  border-bottom: none;
+}
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 34rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  border: 4rpx solid #e5e7eb;
+}
+.avatar-online {
+  border-color: #34d399;
+  background: #ecfdf5;
+  color: #047857;
+}
+.friend-info {
+  margin-right: 12rpx;
+}
+.friend-name {
+  font-size: 30rpx;
+}
+.online-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #d1d5db;
+  margin: 0 8rpx 0 12rpx;
+}
+.online-dot.online {
+  background: #22c55e;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.history-row:last-child {
+  border-bottom: none;
+}
+.history-main {
+  margin: 0 16rpx;
+  min-width: 0;
+}
+
+/* 底部弹窗 */
+.mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 99;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 32rpx 28rpx;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.sheet-body {
+  max-height: 58vh;
+  overflow-y: auto;
+}
+.sheet-foot {
+  display: flex;
+  margin-top: 24rpx;
+}

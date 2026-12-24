@@ -1,0 +1,63 @@
+.ranking-hero {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  box-shadow: 0 12rpx 32rpx rgba(245, 158, 11, 0.28);
+}
+.my-rank {
+  margin-top: 20rpx;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 16rpx;
+  padding: 12rpx 20rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 8rpx;
+  border-bottom: 2rpx solid #f3f4f6;
+  border-radius: 16rpx;
+}
+.rank-row:last-child {
+  border-bottom: none;
+}
+.rank-me {
+  background: #eef2ff;
+}
+.rank-medal {
+  width: 64rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+.rank-top {
+  font-size: 40rpx;
+}
+.avatar {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 28rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+.rank-info {
+  margin-right: 12rpx;
+  min-width: 0;
+}
+.rank-score {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #ea580c;
+  flex-shrink: 0;
+}
+.ml-8 {
+  margin-left: 8rpx;
+}

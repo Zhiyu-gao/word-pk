@@ -1,0 +1,90 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在进入对战...</view>
+
+  <view wx:elif="{{error && !duel}}" class="card">
+    <view class="error-box">{{error}}</view>
+    <button class="btn btn-primary mt-16" bindtap="goDuelHome">返回对战页</button>
+  </view>
+
+  <!-- 结算 -->
+  <block wx:elif="{{completed && summary}}">
+    <view class="hero {{summary.isWin ? 'duel-win' : 'duel-lose'}}">
+      <view class="hero-title">{{summary.resultText}}</view>
+      <view class="hero-sub">{{myName}} vs {{opponentName}}</view>
+      <view class="hero-stats">
+        <view class="hero-stat">
+          <view class="hero-stat-num">{{summary.myScore}}</view>
+          <view class="hero-stat-label">{{myName}}（我）</view>
+        </view>
+        <view class="hero-stat">
+          <view class="hero-stat-num">{{summary.opponentScore}}</view>
+          <view class="hero-stat-label">{{opponentName}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">逐题对比</view>
+      <view class="duel-round-row" wx:for="{{summary.rounds}}" wx:key="key">
+        <view class="round-no">{{item.round_number}}</view>
+        <view class="flex-1 strong">{{item.word}}</view>
+        <view class="tag {{item.myClass}}">{{item.myLabel}}</view>
+        <view class="tag {{item.oppClass}} ml-8">{{item.oppLabel}}</view>
+      </view>
+    </view>
+
+    <button class="btn btn-orange" bindtap="goDuelHome">返回对战页</button>
+  </block>
+
+  <!-- 对战中 -->
+  <block wx:else>
+    <view class="card duel-head">
+      <view class="flex items-center justify-between">
+        <view class="strong">{{myName}}（我）</view>
+        <view class="muted">第 {{currentIndex + 1}}/{{duel.rounds.length}} 题</view>
+        <view class="strong">{{opponentName}}</view>
+      </view>
+      <view class="flex items-center justify-between mt-12">
+        <view class="score-pill">我 {{myScore}}</view>
+        <view class="timer-pill {{timeLeft <= 4 ? 'timer-danger' : ''}}">⏱ {{timeLeft}}s</view>
+        <view class="score-pill">对方 {{opponentScore}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="word-text">{{word}}</view>
+      <view class="phonetic" wx:if="{{phonetic}}">{{phonetic}}</view>
+      <view class="muted center mt-8">双方答同一套题，各自作答互不可见</view>
+
+      <view class="mt-24">
+        <view
+          wx:for="{{options}}"
+          wx:key="text"
+          class="option-btn {{item.state}}"
+          data-index="{{index}}"
+          bindtap="selectOption"
+        >
+          <view class="option-letter">{{item.letter}}</view>
+          <view class="flex-1">{{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{result}}">
+      <view wx:if="{{result.isCorrect}}" class="notice notice-green strong">✅ 答对了！+{{result.score}} 分（含速度奖励 {{result.timeBonus}} 分）</view>
+      <view wx:elif="{{result.timedOut}}" class="notice notice-red strong">⏰ 超时未作答</view>
+      <view wx:else class="notice notice-red strong">❌ 答错了（你选了：{{result.selectedText}}）</view>
+      <view class="strong mt-8">正确答案：{{result.correctMeaning}}</view>
+    </view>
+
+    <view class="card waiting-card" wx:if="{{waitingOpponent}}">
+      <view class="waiting-text">⏳ 已作答，等待 {{opponentName}} 作答…</view>
+      <view class="small muted mt-8">对方作答后会自动进入下一题，也可以点下面按钮退出</view>
+    </view>
+
+    <view wx:if="{{result && !waitingOpponent && bothAnsweredCurrent}}" class="notice notice-indigo">双方都已作答，马上进入下一题…</view>
+
+    <view wx:if="{{error}}" class="error-box">{{error}}</view>
+    <button class="btn btn-light mt-16" bindtap="handleBack">{{completed ? '返回对战页' : '退出对战（判负）'}}</button>
+  </block>
+</view>

@@ -1,0 +1,99 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="empty">正在进入关卡...</view>
+
+  <view wx:elif="{{error && !stage}}" class="card">
+    <view class="error-box">{{error}}</view>
+    <button class="btn btn-primary mt-16" bindtap="handleBack">返回</button>
+  </view>
+
+  <!-- 结算 -->
+  <block wx:elif="{{finished && summary}}">
+    <view class="hero {{summary.cleared ? 'run-win' : 'run-lose'}}">
+      <view class="hero-title">{{summary.cleared ? '🏆 闯关成功！' : '💪 闯关失败'}}</view>
+      <view class="hero-sub">{{stage.name}} · 答对 {{summary.correctCount}}/{{summary.total}} 题（过 {{summary.passCorrect}} 题过关）</view>
+      <view class="run-stars">{{summary.starsText}}</view>
+      <view class="hero-stats">
+        <view class="hero-stat">
+          <view class="hero-stat-num">{{summary.score}}</view>
+          <view class="hero-stat-label">你的得分</view>
+        </view>
+        <view class="hero-stat">
+          <view class="hero-stat-num">{{summary.aiScore}}</view>
+          <view class="hero-stat-label">{{stage.boss_name}} 得分</view>
+        </view>
+      </view>
+      <view wx:if="{{summary.rewardGranted > 0}}" class="reward-tip">首次通关奖励 +{{summary.rewardGranted}} 积分</view>
+    </view>
+
+    <view class="card" wx:if="{{summary.aiComment}}">
+      <view class="card-title">🤖 Boss 点评</view>
+      <view class="ai-comment">{{summary.aiComment}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">逐题回顾</view>
+      <view class="round-row" wx:for="{{summary.roundLog}}" wx:key="key">
+        <view class="flex-1">
+          <view class="strong">{{item.word}}</view>
+          <view class="small muted">你 +{{item.userScore}} · Boss +{{item.aiScore}}</view>
+        </view>
+        <view class="tag {{item.userCorrect ? 'tag-green' : 'tag-red'}}">{{item.userCorrect ? '答对' : '答错'}}</view>
+      </view>
+    </view>
+
+    <button class="btn btn-orange" bindtap="restart">再来一次</button>
+    <button class="btn btn-light mt-16" bindtap="handleBack">返回关卡列表</button>
+  </block>
+
+  <!-- 答题中 -->
+  <block wx:else>
+    <view class="card run-head">
+      <view class="flex items-center justify-between">
+        <view class="strong">第 {{stage.stage_number}} 关 · {{stage.name}}</view>
+        <view class="muted">第 {{currentIndex + 1}}/{{questionCount}} 题</view>
+      </view>
+      <view class="flex items-center justify-between mt-12">
+        <view class="score-pill">我 {{score}}</view>
+        <view class="timer-pill {{timeLeft <= 4 ? 'timer-danger' : ''}}">⏱ {{timeLeft}}s</view>
+        <view class="score-pill">Boss {{aiScore}}</view>
+      </view>
+      <view class="small mt-12 run-head-sub">Boss：{{stage.boss_name}} · 过关线 {{stage.pass_correct}}/{{stage.question_count}}</view>
+    </view>
+
+    <view class="card">
+      <view class="word-text">{{word}}</view>
+      <view class="phonetic" wx:if="{{phonetic}}">{{phonetic}}</view>
+      <view class="muted center mt-8">选择正确的中文释义，答错/超时会自动收入错题本</view>
+
+      <view class="mt-24">
+        <view
+          wx:for="{{options}}"
+          wx:key="text"
+          class="option-btn {{item.state}}"
+          data-index="{{index}}"
+          bindtap="selectOption"
+        >
+          <view class="option-letter">{{item.letter}}</view>
+          <view class="flex-1">{{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{feedback}}">
+      <view wx:if="{{feedback.userCorrect}}" class="notice notice-green strong">✅ 答对了！+{{feedback.userScore}} 分</view>
+      <view wx:elif="{{feedback.timedOut}}" class="notice notice-red strong">⏰ 超时未作答</view>
+      <view wx:else class="notice notice-red strong">❌ 答错了（你选了：{{feedback.selectedText}}）</view>
+
+      <view class="strong mt-8">正确答案：{{feedback.correctMeaning}}</view>
+      <view class="muted mt-8" wx:if="{{feedback.example}}">例句：{{feedback.example}}</view>
+      <view class="divider"></view>
+      <view class="strong">🤖 {{stage.boss_name}}：{{feedback.aiCorrect ? '答对' : '答错'}}，选「{{feedback.aiAnswer}}」，+{{feedback.aiScoreGain}} 分</view>
+      <view class="small muted mt-8">Boss 用时 {{feedback.aiLatencyMs}}ms</view>
+
+      <button class="btn btn-orange mt-24" bindtap="onNext">{{isLast ? '查看闯关结果' : '下一题'}}</button>
+    </view>
+
+    <view wx:if="{{error}}" class="error-box">{{error}}</view>
+    <button class="btn btn-light mt-16" bindtap="handleBack">退出闯关</button>
+  </block>
+</view>

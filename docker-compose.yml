@@ -1,0 +1,32 @@
+services:
+  wp-backend:
+    build: ./backend
+    container_name: wp_backend
+    restart: always
+    mem_limit: 512m
+    environment:
+      AI_LLM_ENABLED: "1"
+      AI_LLM_BASE_URL: http://host.docker.internal:11434/v1
+      AI_LLM_MODEL: qwen3.5:4b
+      OCR_LLM_ENABLED: "1"
+      OCR_LLM_BASE_URL: http://host.docker.internal:11434/v1
+      OCR_LLM_MODEL: qwen3.5:4b
+      OCR_LLM_TIMEOUT: "180"
+      JWT_SECRET_KEY: word-pk-secret-key-2024
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend/word_pk.db:/app/word_pk.db
+      - ./backend/wordgen:/app/wordgen
+  wp-frontend:
+    image: nginx:alpine
+    container_name: wp_frontend
+    restart: always
+    mem_limit: 32m
+    ports:
+      - "82:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - wp-backend

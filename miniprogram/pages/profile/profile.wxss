@@ -1,0 +1,47 @@
+.profile-hero {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.profile-avatar {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 46rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+.menu-card {
+  padding: 8rpx 28rpx;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.menu-item:last-child {
+  border-bottom: none;
+}
+.menu-icon {
+  width: 56rpx;
+  font-size: 34rpx;
+  margin-right: 12rpx;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.history-row:last-child {
+  border-bottom: none;
+}
+.history-main {
+  margin: 0 16rpx;
+  min-width: 0;
+}

@@ -1,0 +1,118 @@
+<view class="page">
+  <view class="hero study-hero">
+    <view class="hero-title">🔤 学习模式</view>
+    <view class="hero-sub">每组 20 词，翻卡片背单词；错题本、我的词汇本（含 AI 词库）都能拿来学</view>
+  </view>
+
+  <!-- 设置 -->
+  <block wx:if="{{stage === 'setup'}}">
+    <view class="card">
+      <view class="card-title">📖 词库来源</view>
+      <view class="chip-grid">
+        <view
+          wx:for="{{sourceModes}}"
+          wx:key="value"
+          class="chip {{sourceMode === item.value ? 'chip-active' : ''}}"
+          data-mode="{{item.value}}"
+          bindtap="chooseSource"
+        >{{item.label}}</view>
+      </view>
+      <view wx:if="{{sourceMode === 'mistakes'}}" class="notice notice-indigo">从你错题本的待巩固错词里抽；全部掌握后会从全部错题里抽。</view>
+
+      <view wx:if="{{sourceMode === 'official' || sourceMode === 'mixed'}}">
+        <view class="section-label mt-16">官方难度</view>
+        <view class="chip-grid">
+          <view
+            wx:for="{{levels}}"
+            wx:key="id"
+            class="chip {{level === item.id ? 'chip-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="chooseLevel"
+          >{{item.name}} · {{item.desc}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{sourceMode === 'custom' || sourceMode === 'mixed'}}">
+        <view class="section-label mt-16">我的词汇本（✨ 为 AI 强化词库）</view>
+        <view wx:if="{{vocabBooks.length > 0}}" class="chip-grid">
+          <view
+            wx:for="{{vocabBooks}}"
+            wx:key="id"
+            class="chip {{bookId === item.id ? 'chip-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="chooseBook"
+          >{{item.displayName}} ({{item.word_count}})</view>
+        </view>
+        <view wx:else class="muted">还没有词汇本，可到「错题本」页生成 AI 强化词库，或到「词汇本」页创建。</view>
+      </view>
+
+      <view class="flex items-center justify-between mt-16">
+        <view>
+          <view class="strong">只复习学过的词</view>
+          <view class="small muted">打开后只抽你之前学习模式里见过的词</view>
+        </view>
+        <switch checked="{{review}}" color="#4f46e5" bindchange="toggleReview" />
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="error-box">{{error}}</view>
+    <button class="btn btn-primary-o {{loadingWords ? 'btn-disabled' : ''}}" bindtap="startStudy">{{loadingWords ? '抽词中...' : '开始学习（20 词）'}}</button>
+    <button class="btn btn-light mt-16" bindtap="goIndex">返回首页</button>
+  </block>
+
+  <!-- 卡片 -->
+  <block wx:elif="{{stage === 'cards' && current}}">
+    <view class="card progress-card">
+      <view class="flex items-center justify-between">
+        <view class="strong">第 {{index + 1}} / {{total}} 张</view>
+        <view class="flex">
+          <view class="tag tag-green mr-12">认识 {{knownCount}}</view>
+          <view class="tag tag-red">不认识 {{unknownCount}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card flash-card" bindtap="reveal">
+      <view class="flash-word">{{current.word}}</view>
+      <view wx:if="{{current.phonetic}}" class="flash-phonetic">{{current.phonetic}}</view>
+      <view wx:if="{{!showMeaning}}" class="flash-tip">点一下卡片查看释义</view>
+      <view wx:if="{{showMeaning}}" class="flash-back">
+        <view class="divider"></view>
+        <view class="flash-meaning">{{current.meaning}}</view>
+        <view wx:if="{{current.example}}" class="flash-example">例句：{{current.example}}</view>
+      </view>
+    </view>
+
+    <view class="flex">
+      <button class="btn btn-sm btn-danger-outline flex-1 mr-12 study-btn" bindtap="markUnknown">不认识</button>
+      <button class="btn btn-sm btn-primary flex-1 study-btn" bindtap="markKnown">认识</button>
+    </view>
+    <button class="btn btn-light mt-16" bindtap="restart">结束本组</button>
+  </block>
+
+  <!-- 完成 -->
+  <block wx:elif="{{stage === 'done'}}">
+    <view class="card">
+      <view class="card-title">🎉 本组学习完成</view>
+      <view class="stat-row">
+        <view class="stat-box stat-green">
+          <view class="stat-num">{{knownCount}}</view>
+          <view class="stat-label">认识</view>
+        </view>
+        <view class="stat-box stat-orange">
+          <view class="stat-num">{{unknownCount}}</view>
+          <view class="stat-label">不认识</view>
+        </view>
+      </view>
+      <view wx:if="{{unknownWords.length > 0}}" class="mt-16">
+        <view class="section-label">需要再看的词（{{unknownWords.length}}，已自动记入错题本）</view>
+        <view class="unknown-row" wx:for="{{unknownWords}}" wx:key="id">
+          <view class="strong">{{item.word}}</view>
+          <view class="small muted">{{item.meaning}}</view>
+        </view>
+      </view>
+    </view>
+    <button class="btn btn-primary-o" bindtap="studyAgain">再学一组</button>
+    <button class="btn btn-light mt-16" bindtap="restart">换个词库来源</button>
+  </block>
+</view>

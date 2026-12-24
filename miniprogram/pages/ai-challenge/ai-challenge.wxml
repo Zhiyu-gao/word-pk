@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="hero challenge-hero">
+    <view class="hero-title">🏆 AI 闯关</view>
+    <view class="hero-sub">10 关副本，从 CET-4 到 IELTS/GRE 逐关变难 · {{aiText}}</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-box">{{error}}</view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载关卡...</view>
+
+  <view wx:else>
+    <view
+      wx:for="{{stages}}"
+      wx:key="id"
+      class="card stage-card {{item.unlocked ? '' : 'stage-locked'}}"
+    >
+      <view class="flex items-start justify-between">
+        <view class="flex-1">
+          <view class="flex items-center">
+            <view class="stage-no">第 {{item.stage_number}} 关</view>
+            <view class="strong stage-name">{{item.name}}</view>
+          </view>
+          <view class="muted mt-8">{{item.description}}</view>
+        </view>
+        <view class="stage-right">
+          <view class="stars">{{item.starsText}}</view>
+          <view class="small muted">{{item.cleared ? '已通关' : (item.unlocked ? '未通关' : '🔒 未解锁')}}</view>
+        </view>
+      </view>
+
+      <view class="stage-meta mt-16">
+        <view class="tag tag-orange">Boss：{{item.boss_name}}（Lv.{{item.ai_level}} {{item.aiName}}）</view>
+        <view class="tag tag-indigo">{{item.levelName}}</view>
+        <view class="tag">5 题过 {{item.pass_correct}} 题</view>
+        <view class="tag tag-amber">首通 +{{item.reward_points}} 积分</view>
+      </view>
+
+      <view class="flex items-center justify-between mt-16">
+        <view class="muted">{{item.statusText}}</view>
+        <button
+          class="btn btn-sm {{item.unlocked ? 'btn-orange' : 'btn-disabled'}}"
+          data-id="{{item.id}}"
+          data-unlocked="{{item.unlocked}}"
+          bindtap="startStage"
+        >{{startingId === item.id ? '加载中...' : (item.unlocked ? item.actionText : '未解锁')}}</button>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn btn-light mt-16" bindtap="goHome">返回首页</button>
+</view>

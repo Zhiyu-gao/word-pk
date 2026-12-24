@@ -1,0 +1,78 @@
+.run-head {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  color: #ffffff;
+}
+.run-head .muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+.run-head-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+.score-pill {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999rpx;
+  padding: 8rpx 24rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+.timer-pill {
+  background: #ffffff;
+  color: #c2410c;
+  border-radius: 999rpx;
+  padding: 8rpx 26rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.timer-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.word-text {
+  font-size: 60rpx;
+  font-weight: 800;
+  text-align: center;
+  color: #1f2937;
+  margin-top: 8rpx;
+}
+.phonetic {
+  text-align: center;
+  color: #6b7280;
+  font-size: 26rpx;
+  margin-top: 4rpx;
+}
+.run-win {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+.run-lose {
+  background: linear-gradient(135deg, #64748b, #475569);
+}
+.run-stars {
+  font-size: 56rpx;
+  color: #fde68a;
+  letter-spacing: 12rpx;
+  margin-top: 16rpx;
+}
+.reward-tip {
+  margin-top: 16rpx;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 16rpx;
+  padding: 12rpx 20rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+.ai-comment {
+  background: #fff7ed;
+  color: #9a3412;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+}
+.round-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.round-row:last-child {
+  border-bottom: none;
+}

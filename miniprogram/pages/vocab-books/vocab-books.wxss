@@ -1,0 +1,66 @@
+.vocab-hero {
+  background: linear-gradient(135deg, #6366f1, #0ea5e9);
+  box-shadow: 0 12rpx 32rpx rgba(14, 165, 233, 0.25);
+}
+.panel {
+  background: #f9fafb;
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+.book-name {
+  font-size: 30rpx;
+  margin-right: 12rpx;
+}
+.expand-text {
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+.detail-box {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid #f3f4f6;
+}
+.word-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.word-row:last-child {
+  border-bottom: none;
+}
+/* 手写生词本拍照导入 */
+.panel-indigo {
+  background: #eef2ff;
+  border: 2rpx solid #c7d2fe;
+  border-radius: 16rpx;
+  padding: 18rpx;
+}
+.ocr-row {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 14rpx;
+  padding: 14rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #e0e7ff;
+}
+.ocr-check {
+  width: 38rpx;
+  height: 38rpx;
+  line-height: 38rpx;
+  text-align: center;
+  border-radius: 10rpx;
+  border: 2rpx solid #a5b4fc;
+  color: #ffffff;
+  font-size: 24rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+  margin-top: 8rpx;
+}
+.ocr-check.on { background: #4f46e5; border-color: #4f46e5; }
+.ocr-fields { flex: 1; min-width: 0; }
+.ocr-word { font-weight: 700; color: #1f2937; }
+.ocr-meaning { margin-top: 8rpx; font-size: 26rpx; }
+.ocr-off { opacity: 0.45; }
+.ocr-del { padding: 8rpx 10rpx; color: #9ca3af; font-size: 26rpx; flex-shrink: 0; }

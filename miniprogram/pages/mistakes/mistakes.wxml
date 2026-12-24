@@ -1,0 +1,193 @@
+<view class="page">
+  <view class="hero mistake-hero">
+    <view class="hero-title">📕 错题本</view>
+    <view class="hero-sub">答错自动收录 · 连续答对 {{stats.master_streak || 2}} 次自动掌握 · 可生成专属词库拿去 PK</view>
+  </view>
+
+  <!-- 统计 -->
+  <view class="card">
+    <view class="stat-row">
+      <view class="stat-box stat-orange">
+        <view class="stat-num">{{stats.active || 0}}</view>
+        <view class="stat-label">待巩固</view>
+      </view>
+      <view class="stat-box stat-green">
+        <view class="stat-num">{{stats.mastered || 0}}</view>
+        <view class="stat-label">已掌握</view>
+      </view>
+      <view class="stat-box stat-indigo">
+        <view class="stat-num">{{stats.total || 0}}</view>
+        <view class="stat-label">累计收录</view>
+      </view>
+    </view>
+    <view wx:if="{{levelChips.length > 0}}" class="flex flex-wrap mt-12">
+      <text class="muted mr-12">待巩固难度：</text>
+      <view class="tag tag-indigo mr-12 mb-12" wx:for="{{levelChips}}" wx:key="id">{{item.label}}</view>
+    </view>
+
+    <view class="action-row mt-16">
+      <button class="btn btn-sm btn-primary" bindtap="toggleAdd">{{showAdd ? '收起' : '＋ 记一道错题'}}</button>
+      <button class="btn btn-sm btn-light" bindtap="toggleImport">{{showImport ? '收起' : '📥 批量导入'}}</button>
+      <button class="btn btn-sm btn-outline" bindtap="toggleOcr">{{showOcr ? '收起' : '📷 手写本拍照识别'}}</button>
+      <button class="btn btn-sm btn-orange" bindtap="toggleGenerate">{{showGenerate ? '收起' : '✨ AI 生成强化词库'}}</button>
+    </view>
+
+    <view wx:if="{{error}}" class="error-box mt-16">{{error}}</view>
+
+    <!-- 手动添加 -->
+    <view wx:if="{{showAdd}}" class="panel mt-16">
+      <input class="input" placeholder="英文单词（必填），如 abandon" value="{{addForm.word}}" data-field="word" bindinput="onAddInput" />
+      <input class="input" placeholder="中文释义（词库已有可留空）" value="{{addForm.meaning}}" data-field="meaning" bindinput="onAddInput" />
+      <input class="input" placeholder="音标（选填），如 /əˈbændən/" value="{{addForm.phonetic}}" data-field="phonetic" bindinput="onAddInput" />
+      <picker mode="selector" range="{{levelOptions}}" range-key="label" value="{{addForm.level - 1}}" bindchange="pickAddLevel">
+        <view class="input picker-box">{{levelOptions[addForm.level - 1].label}}</view>
+      </picker>
+      <view class="muted mb-16">提示：官方词库（5000 词）里已有的单词只填单词即可；自定义词需要同时填写中文释义。</view>
+      <button class="btn btn-primary" bindtap="submitAdd">{{submitting ? '保存中...' : '保存到错题本'}}</button>
+    </view>
+
+    <!-- 批量导入 -->
+    <view wx:if="{{showImport}}" class="panel mt-16">
+      <textarea class="textarea" placeholder="每行一个，支持：&#10;abandon,放弃&#10;banana 香蕉&#10;1. orange,柑橘" value="{{importText}}" bindinput="onImportInput" maxlength="5000"></textarea>
+      <button class="btn btn-primary" bindtap="submitImport">{{submitting ? '导入中...' : '开始导入'}}</button>
+    </view>
+
+    <!-- 手写本拍照识别 -->
+    <view wx:if="{{showOcr}}" class="panel panel-indigo mt-16">
+      <view class="flex items-center justify-between">
+        <view class="strong">📷 手写本拍照识别</view>
+        <view class="tag {{ocrOnline ? 'tag-green' : 'tag-amber'}}">{{ocrOnline === null ? '模型检测中...' : (ocrOnline ? '视觉模型在线' : '视觉模型未启动')}}</view>
+      </view>
+      <view class="muted mt-8">
+        把抄好的错题本 / 生词本拍照或从相册选图，本地 Qwen3.5-4B 视觉模型会认出英文单词，再按 5000 词词库自动纠错；确认后一键导入错题本，照片不保存。
+      </view>
+      <view wx:if="{{ocrModel}}" class="small muted mt-8">模型：{{ocrModel}}</view>
+
+      <button wx:if="{{!ocrRecognizing}}" class="btn btn-primary mt-16" bindtap="chooseOcrImage">{{ocrItems.length > 0 ? '重新选一张照片' : '拍照 / 从相册选择'}}</button>
+      <view wx:if="{{ocrRecognizing}}" class="notice notice-indigo mt-16">正在识别手写单词（本地视觉模型，约 3-8 秒）...</view>
+      <view wx:if="{{ocrError}}" class="error-box mt-12">{{ocrError}}</view>
+
+      <view wx:if="{{ocrItems.length > 0}}" class="mt-16">
+        <view class="notice notice-green">{{ocrNote}}</view>
+        <view class="small muted mt-8">可改字、补释义、取消勾选；词库外的词必须填中文释义才能导入。</view>
+        <view class="ocr-row" wx:for="{{ocrItems}}" wx:key="key">
+          <view class="ocr-check {{item.checked ? 'on' : ''}}" data-index="{{index}}" bindtap="toggleOcrItem">{{item.checked ? '✓' : ''}}</view>
+          <view class="ocr-fields">
+            <input class="input ocr-word {{item.checked ? '' : 'ocr-off'}}" value="{{item.word}}" data-index="{{index}}" bindinput="onOcrWordInput" />
+            <input class="input ocr-meaning {{item.checked ? '' : 'ocr-off'}}" value="{{item.meaning}}" placeholder="{{item.inDictionary ? '中文释义（可留空使用词库释义）' : '词库外单词，请补中文释义（必填）'}}" data-index="{{index}}" bindinput="onOcrMeaningInput" />
+            <view class="flex flex-wrap mt-8">
+              <view class="tag {{item.inDictionary ? '' : 'tag-orange'}} mr-12">{{item.levelName || (item.inDictionary ? '词库词' : '词库外')}}</view>
+              <view wx:if="{{item.correctedFrom}}" class="tag tag-indigo mr-12">已纠正：{{item.correctedFrom}}</view>
+            </view>
+          </view>
+          <view class="ocr-del" data-index="{{index}}" bindtap="removeOcrItem">✕</view>
+        </view>
+        <button class="btn btn-primary mt-16" bindtap="submitOcrImport">{{ocrImporting ? '导入中...' : '确认导入选中的 ' + ocrCheckedCount + ' 个词到错题本'}}</button>
+        <button class="btn btn-sm btn-light mt-12" bindtap="resetOcr">清空重来</button>
+      </view>
+    </view>
+
+    <!-- AI 生成强化词库 -->
+    <view wx:if="{{showGenerate}}" class="panel panel-orange mt-16">
+      <view class="strong">✨ AI 根据错题生成强化词库</view>
+      <view class="muted mt-8">
+        先用本地 Qwen3.5-0.8B 诊断你的错题难度分布，再把「原错题 + 同难度/形近同根强化词」组成一本新词库，存到「我的词汇本」，可直接拿去和好友或 AI 对战。
+      </view>
+      <view class="section-label mt-16">词库总词数</view>
+      <picker mode="selector" range="{{genSizeOptions}}" value="{{genSizeIndex}}" bindchange="pickGenSize">
+        <view class="input picker-box">{{genSize}} 词</view>
+      </picker>
+      <view class="section-label">组成方式</view>
+      <picker mode="selector" range="{{genRatioOptions}}" range-key="label" value="{{genRatioIndex}}" bindchange="pickGenRatio">
+        <view class="input picker-box">{{genRatio === 0 ? '只用我的错题' : (genRatio === 0.4 ? '错题为主 + 40% 同难度强化词（推荐）' : '错题 + 60% 同难度强化词')}}</view>
+      </picker>
+      <button class="btn btn-orange" bindtap="generateBank">{{generating ? 'AI 分析错题并组卷中...' : '生成强化词库'}}</button>
+
+      <view wx:if="{{generated}}" class="gen-result mt-16">
+        <view class="strong">{{generated.book.name}}</view>
+        <view class="muted mt-8">{{generated.book.description}}</view>
+        <view class="flex flex-wrap mt-12">
+          <view class="tag tag-orange mr-12 mb-12">错题 {{generated.composition.mistake_count}} 个</view>
+          <view class="tag tag-indigo mr-12 mb-12">同难度强化词 {{generated.composition.fresh_count}} 个</view>
+          <view class="tag mr-12 mb-12">共 {{generated.composition.total}} 词</view>
+          <view class="tag tag-green mb-12">{{generated.aiLabel}}</view>
+        </view>
+        <view wx:if="{{generated.composition.comment}}" class="notice mt-8">🤖 {{generated.composition.comment}}</view>
+        <view class="flex flex-wrap mt-12">
+          <view class="word-chip" wx:for="{{generated.previewWords}}" wx:key="key">{{item.word}}</view>
+          <view wx:if="{{generated.words.length > 16}}" class="small muted">等 {{generated.words.length}} 词</view>
+        </view>
+        <button class="btn btn-primary mt-16" bindtap="goUseGenerated">去对战用它</button>
+        <view class="small muted mt-8">用法：回首页 → AI 对战词库选「我的词汇本」并选这本 ✨ 词库；或到「对战」页挑战好友时词库来源选「我的词汇本」并勾选它。</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 错题列表 -->
+  <view class="card">
+    <view class="seg">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="seg-item {{tab === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+
+    <view wx:if="{{loading}}" class="empty">加载中...</view>
+
+    <view wx:elif="{{mistakes.length === 0}}" class="empty">
+      <view wx:if="{{tab === 'mastered'}}">还没有已掌握的错词，连续答对 2 次就会自动出现在这里</view>
+      <view wx:else>错题本还是空的。在 AI 对战、AI 闯关、好友对战、学习模式里答错的词会自动收录，也可以点上方「记一道错题」手动添加</view>
+    </view>
+
+    <view wx:else>
+      <view class="list-item {{item.mastered ? 'done' : ''}}" wx:for="{{mistakes}}" wx:key="id">
+        <view class="flex items-start justify-between">
+          <view class="flex-1 mr-12">
+            <view class="flex items-center flex-wrap">
+              <text class="mistake-word">{{item.word}}</text>
+              <text wx:if="{{item.phonetic}}" class="muted mr-12">{{item.phonetic}}</text>
+              <view class="tag mr-12">{{item.level_name}}</view>
+              <view wx:if="{{item.mastered}}" class="tag tag-green">✓ 已掌握</view>
+            </view>
+            <view class="mistake-meaning">{{item.meaning}}</view>
+            <view class="small muted mt-8">
+              <text class="text-red strong">错 {{item.wrong_count}} 次</text>
+              · 最近来源：{{item.last_source_label}}
+              <text wx:if="{{!item.mastered}}"> · {{item.streakText}}</text>
+            </view>
+            <view wx:if="{{item.last_wrong_answer && !item.mastered}}" class="small muted mt-8">上次选错：{{item.last_wrong_answer}}</view>
+          </view>
+          <view class="mistake-actions">
+            <button
+              class="btn btn-sm {{item.mastered ? 'btn-outline' : 'btn-green'}} mb-12"
+              data-id="{{item.id}}"
+              data-mastered="{{item.mastered ? 1 : 0}}"
+              bindtap="toggleMaster"
+            >{{item.mastered ? '移回待巩固' : '标记已掌握'}}</button>
+            <button class="btn btn-sm btn-danger-outline" data-id="{{item.id}}" bindtap="removeMistake">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已生成的 AI 词库 -->
+  <view class="card">
+    <view class="card-title">✨ AI 已生成的强化词库</view>
+    <view wx:if="{{books.length === 0}}" class="muted">还没有生成记录。点上方「AI 生成强化词库」即可创建，之后在好友对战或 AI 对战里选用。</view>
+    <view wx:else>
+      <view class="book-row" wx:for="{{books}}" wx:key="id">
+        <view class="flex-1">
+          <view class="strong">{{item.name}}</view>
+          <view class="small muted">{{item.description || '我的词汇本'}}</view>
+        </view>
+        <view class="tag tag-indigo">{{item.word_count}} 词</view>
+      </view>
+      <view class="small muted mt-12">去「对战」页点好友的「对战」，词库来源选「我的词汇本」就能勾选这些 AI 词库。</view>
+      <button class="btn btn-sm btn-outline mt-12" bindtap="goDuelTab">去好友对战</button>
+    </view>
+  </view>
+</view>

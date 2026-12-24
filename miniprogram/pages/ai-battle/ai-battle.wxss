@@ -1,0 +1,62 @@
+.battle-head {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+}
+.battle-head .muted {
+  color: rgba(255, 255, 255, 0.82);
+}
+.score-pill {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999rpx;
+  padding: 8rpx 24rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+.timer-pill {
+  background: #ffffff;
+  color: #4338ca;
+  border-radius: 999rpx;
+  padding: 8rpx 26rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.timer-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.word-text {
+  font-size: 60rpx;
+  font-weight: 800;
+  text-align: center;
+  color: #1f2937;
+  margin-top: 8rpx;
+}
+.phonetic {
+  text-align: center;
+  color: #6b7280;
+  font-size: 26rpx;
+  margin-top: 4rpx;
+}
+.result-hero {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  box-shadow: 0 12rpx 32rpx rgba(239, 68, 68, 0.25);
+}
+.ai-comment {
+  background: #fff7ed;
+  color: #9a3412;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+}
+.round-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+.round-row:last-child {
+  border-bottom: none;
+}
+.ml-8 {
+  margin-left: 8rpx;
+}

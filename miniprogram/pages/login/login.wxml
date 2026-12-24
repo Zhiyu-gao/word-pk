@@ -1,0 +1,58 @@
+<view class="page login-page">
+  <view class="hero">
+    <view class="hero-title">单词大作战</view>
+    <view class="hero-sub">Web 端与微信小程序共用同一套账号、词库、对战和错题本</view>
+  </view>
+
+  <view class="card">
+    <view class="seg">
+      <view class="seg-item {{mode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="switchMode">登录</view>
+      <view class="seg-item {{mode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="switchMode">注册</view>
+    </view>
+
+    <view class="section-label">{{mode === 'login' ? '账号（昵称或邮箱）' : '邮箱（选填）'}}</view>
+    <input
+      class="input"
+      placeholder="{{mode === 'login' ? '输入昵称或邮箱' : '输入邮箱，可留空'}}"
+      value="{{mode === 'login' ? account : email}}"
+      data-field="{{mode === 'login' ? 'account' : 'email'}}"
+      bindinput="onFieldInput"
+    />
+
+    <view wx:if="{{mode === 'register'}}">
+      <view class="section-label">昵称</view>
+      <input class="input" placeholder="输入昵称（注册后不可修改）" value="{{nickname}}" data-field="nickname" bindinput="onFieldInput" />
+    </view>
+
+    <view class="section-label">密码</view>
+    <input class="input" password placeholder="输入密码（至少 6 位）" value="{{password}}" data-field="password" bindinput="onFieldInput" />
+
+    <view wx:if="{{error}}" class="error-box">{{error}}</view>
+
+    <button class="btn btn-primary-o" disabled="{{submitting}}" bindtap="handleSubmit">
+      {{submitting ? '处理中...' : (mode === 'login' ? '登录' : '注册并登录')}}
+    </button>
+
+    <view class="mt-24 center">
+      <text class="muted">{{mode === 'login' ? '没有账号？点上方「注册」' : '已有账号？点上方「登录」'}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="flex items-center justify-between" bindtap="toggleServer">
+      <view class="section-label" style="margin-bottom: 0;">服务器设置</view>
+      <text class="muted">{{showServer ? '收起' : '展开'}}</text>
+    </view>
+    <view class="muted mt-8">当前地址：{{serverUrl}}</view>
+    <view wx:if="{{showServer}}" class="mt-16">
+      <input class="input" value="{{serverUrl}}" data-field="serverUrl" bindinput="onFieldInput" placeholder="http://192.168.x.x:8001" />
+      <view class="muted">· 开发者工具：保持默认 {{defaultServerUrl}} 即可</view>
+      <view class="muted">· 真机调试：改成电脑的局域网 IP，例如 http://192.168.2.13:8001（手机和电脑连同一 Wi-Fi，后端监听 0.0.0.0）</view>
+      <view class="muted">· 正式上线：填写已备案的 https 域名，并在微信公众平台配置 request / socket 合法域名</view>
+      <view class="flex mt-16">
+        <button class="btn btn-sm btn-primary mr-12" bindtap="saveServer">保存地址</button>
+        <button class="btn btn-sm btn-light" bindtap="resetServer">恢复默认</button>
+      </view>
+    </view>
+  </view>
+</view>

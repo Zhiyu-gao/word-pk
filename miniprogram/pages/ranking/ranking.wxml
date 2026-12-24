@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="hero ranking-hero">
+    <view class="hero-title">🏅 排行榜</view>
+    <view class="hero-sub">按总积分排名 · Web 端与小程序端共用同一份榜单</view>
+    <view wx:if="{{myRank}}" class="my-rank">我的排名：第 {{myRank.rank}} 名 · {{myRank.total_score}} 分</view>
+    <view wx:else class="hero-sub">你还没有上榜，去打几局赢积分吧</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-box">{{error}}</view>
+
+  <view wx:if="{{loading}}" class="empty">加载中...</view>
+
+  <view wx:elif="{{ranking.length === 0}}" class="card">
+    <view class="empty">榜单还是空的，快去打几局 AI 对战或闯关赚积分吧</view>
+  </view>
+
+  <view wx:else class="card">
+    <view class="rank-row {{item.isMe ? 'rank-me' : ''}}" wx:for="{{ranking}}" wx:key="user_id">
+      <view class="rank-medal {{item.rank <= 3 ? 'rank-top' : ''}}">{{item.medal}}</view>
+      <view class="avatar">{{item.initial}}</view>
+      <view class="flex-1 rank-info">
+        <view class="strong">{{item.nickname}}<text wx:if="{{item.isMe}}" class="tag tag-indigo ml-8">我</text></view>
+        <view class="small muted">胜率 {{item.winRatePercent}} · 连胜 {{item.streak || 0}}</view>
+      </view>
+      <view class="rank-score">{{item.total_score}}</view>
+    </view>
+  </view>
+
+  <button class="btn btn-light mt-16" bindtap="goIndex">返回首页</button>
+</view>
