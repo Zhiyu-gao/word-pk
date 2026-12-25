@@ -9,16 +9,60 @@ interface AuthProps {
 
 type AuthMode = 'login' | 'register';
 
+const DEMO_PASSWORD = 'Aa451145473';
+const DEMO_ACCOUNTS = [
+  { label: '林小满', role: '普通用户', account: '林小满' },
+  { label: '陈思远', role: '普通用户', account: '陈思远' },
+  { label: '演示管理员', role: '用户管理', account: '演示管理员' },
+];
+
 const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
   const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('林小满');
+  const [password, setPassword] = useState(DEMO_PASSWORD);
   const [nickname, setNickname] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const { setUser } = useGame();
+
+  const quickLogin = async (account: string) => {
+    setError('');
+    setMode('login');
+    setEmail(account);
+    setPassword(DEMO_PASSWORD);
+    setLoading(true);
+    try {
+      const response = await authApi.login({ account, password: DEMO_PASSWORD });
+      if (response.success) {
+        sessionStorage.setItem('token', response.data.access_token);
+        setUser(response.data.user);
+        onNavigate('home');
+      } else {
+        setError('登录失败');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.detail || '网络错误或服务器问题');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchMode = () => {
+    setError('');
+    if (mode === 'login') {
+      setMode('register');
+      setEmail('');
+      setPassword('');
+      setNickname('');
+    } else {
+      setMode('login');
+      setEmail('林小满');
+      setPassword(DEMO_PASSWORD);
+      setNickname('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +128,28 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
             {mode === 'login' ? '请登录您的账号' : '创建一个新账号'}
           </p>
         </div>
+
+        {mode === 'login' && (
+          <div className="mb-5 p-3 rounded-xl bg-blue-50 border border-blue-100">
+            <div className="text-xs text-blue-700 mb-2 leading-relaxed">
+              面试演示账号（密码均为 {DEMO_PASSWORD}），已默认填入林小满，也可一键切换：
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <button
+                  key={account.account}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => quickLogin(account.account)}
+                  className="px-3 py-1.5 text-xs rounded-lg border border-blue-200 bg-white text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors"
+                  title={account.role}
+                >
+                  {account.label} · {account.role}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
@@ -159,7 +225,7 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
             {mode === 'login' ? '还没有账号？' : '已有账号？'}
           </span>
           <button
-            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+            onClick={switchMode}
             className="ml-2 text-primary-600 font-semibold hover:text-primary-700 transition-colors"
           >
             {mode === 'login' ? '立即注册' : '立即登录'}
