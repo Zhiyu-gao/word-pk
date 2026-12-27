@@ -21,6 +21,7 @@ interface DuelStatusData {
     challenged_answered: boolean;
     challenger_correct: boolean;
     challenged_correct: boolean;
+    meaning?: string | null;
   }[];
 }
 
@@ -135,11 +136,11 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
     try {
       setSubmitting(true);
       setSelectedOption(option || null);
-      const response = await duelApi.answer(duel.duel_id, currentRound.round_number, option, option ? timeLeft : 0);
+      const response = await duelApi.answer(duel.duel_id, currentRound.round_number, option);
       if (response.success) {
         setResult({
           isCorrect: response.data.is_correct,
-          correctMeaning: currentRound.meaning,
+          correctMeaning: response.data.correct_meaning,
           timedOut: !option,
           score: response.data.score,
           timeBonus: response.data.time_bonus,
@@ -297,7 +298,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
                         </div>
                         <div className="text-right">
                           <div className="text-sm text-gray-500">释义</div>
-                          <div className="font-semibold text-primary-600">{round.meaning}</div>
+                          <div className="font-semibold text-primary-600">{status?.rounds.find(item => item.round_number === round.round_number)?.meaning}</div>
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm">
@@ -351,7 +352,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
               <div className="space-y-3">
                 {currentRound.options.map((option, index) => {
                   const isSelected = selectedOption === option;
-                  const isCorrectOption = result && option === currentRound.meaning;
+                  const isCorrectOption = result && option === result.correctMeaning;
                   const isWrongSelection = result && isSelected && !result.isCorrect;
                   const stateClass = isCorrectOption
                     ? 'correct'

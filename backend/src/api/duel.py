@@ -12,8 +12,7 @@ from ..models.friend_relation import FriendRelation, FriendStatus
 from ..models.vocab_book import VocabBook
 from ..services.word_service import get_random_distractors, get_random_words_by_source
 from ..services.ws_manager import ws_manager
-from ..services.mistake_service import record_answer as record_mistake_answer
-from ..services import matchmaking_service as mm
+from ..services.duel_service import DuelServiceError, settle_duel_once, submit_answer as submit_duel_answer
 from .auth import get_current_user
 
 router = APIRouter()
@@ -23,7 +22,8 @@ CHALLENGE_PENDING_TIMEOUT_SECONDS = 90
 class DuelAnswerRequest(BaseModel):
     round_number: int = Field(..., ge=1)
     answer: str | None = Field(None, description="选中的中文释义，空值表示超时")
-    time_left: int = Field(0, ge=0, le=DUEL_TIME_LIMIT, description="提交时剩余秒数")
+    # 仅为兼容旧客户端保留；服务端忽略该值并按回合开始时间自行计算。
+    time_left: int | None = Field(None, description="已弃用：前端倒计时仅用于显示")
 
 
 class DuelChallengeRequest(BaseModel):
@@ -367,20 +367,8 @@ def forfeit_duel(
             round_item.challenged_answer = 0
             round_item.challenged_correct = 0
 
-    winner = db.query(User).filter(User.id == winner_id).first()
-    if winner:
-        winner.win_count += 1
-        winner.total_score += duel.challenger_score if winner_id == duel.challenger_id else duel.challenged_score
-
-    challenger = db.query(User).filter(User.id == duel.challenger_id).first()
-    challenged = db.query(User).filter(User.id == duel.challenged_id).first()
-    if challenger:
-        challenger.total_games += 1
-    if challenged:
-        challenged.total_games += 1
-
-    # 弃权也按 winner_id 记 Elo（弃权方判负）
-    mm.apply_duel_elo(db, duel)
+    # 弃权与正常完赛共用一次性结算，避免并发请求重复累计胜场和 Elo。
+    settle_duel_once(db, duel, datetime.now(timezone.utc))
     db.commit()
 
     ws_manager.emit_to_users([duel.challenger_id, duel.challenged_id], {
@@ -472,8 +460,11 @@ def start_duel(
         )
 
     if duel.status == DuelStatus.ACCEPTED:
+        now = datetime.now(timezone.utc)
         duel.status = DuelStatus.IN_PROGRESS
-        duel.started_at = func.current_timestamp()
+        duel.started_at = now
+        rounds[0].challenger_started_at = now
+        rounds[0].challenged_started_at = now
         db.commit()
         ws_manager.emit_to_users([duel.challenger_id, duel.challenged_id], {
             "type": "duel_started",
@@ -503,7 +494,6 @@ def start_duel(
                     "round_number": r.round_number,
                     "word_id": r.word_id,
                     "word": r.word.word,
-                    "meaning": r.word.meaning,
                     "options": build_duel_options(db, r.word),
                     "phonetic": r.word.phonetic,
                     "time_limit": DUEL_TIME_LIMIT
@@ -513,118 +503,39 @@ def start_duel(
     }
 
 @router.post("/answer/{duel_id}")
+@router.post("/answer/{duel_id}")
 def submit_answer(
     duel_id: int,
     request: DuelAnswerRequest,
     user = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    duel = db.query(Duel).filter(
-        Duel.id == duel_id,
-        ((Duel.challenger_id == user.id) | (Duel.challenged_id == user.id)),
-        Duel.status == DuelStatus.IN_PROGRESS
-    ).first()
-    
-    if not duel:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="对战不存在或状态不正确"
+    try:
+        result = submit_duel_answer(
+            db,
+            duel_id=duel_id,
+            round_number=request.round_number,
+            selected_answer=request.answer,
+            user_id=user.id,
         )
-    
-    duel_round = db.query(DuelRound).filter(
-        DuelRound.duel_id == duel_id,
-        DuelRound.round_number == request.round_number
-    ).first()
-    
-    if not duel_round:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="回合不存在"
-        )
-    
-    is_challenger = duel.challenger_id == user.id
-    selected_meaning = (request.answer or "").strip()
-    is_correct = selected_meaning == duel_round.word.meaning
-    points = 10 + request.time_left if is_correct else 0
-    
-    if is_challenger:
-        if duel_round.challenger_answer is not None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="该回合已作答"
-            )
-        duel_round.challenger_answer = 1 if is_correct else 0
-        duel_round.challenger_correct = 1 if is_correct else 0
-        if is_correct:
-            duel.challenger_score += points
-    else:
-        if duel_round.challenged_answer is not None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="该回合已作答"
-            )
-        duel_round.challenged_answer = 1 if is_correct else 0
-        duel_round.challenged_correct = 1 if is_correct else 0
-        if is_correct:
-            duel.challenged_score += points
+    except DuelServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
-    # 答错/超时记入个人错题本，答对已收录词则累计掌握进度
-    record_mistake_answer(db, user.id, duel_round.word, is_correct, selected_meaning or None, source="duel")
-    db.commit()
-    
-    all_rounds = db.query(DuelRound).filter(DuelRound.duel_id == duel_id).all()
-    all_answered = all(r.challenger_answer is not None and r.challenged_answer is not None for r in all_rounds)
-    
-    if all_answered:
-        duel.status = DuelStatus.COMPLETED
-        duel.completed_at = func.current_timestamp()
-        if duel.challenger_score > duel.challenged_score:
-            duel.winner_id = duel.challenger_id
-        elif duel.challenged_score > duel.challenger_score:
-            duel.winner_id = duel.challenged_id
-        db.commit()
-        
-        if duel.winner_id:
-            winner = db.query(User).filter(User.id == duel.winner_id).first()
-            if winner:
-                winner.win_count += 1
-                winner.total_score += duel.challenger_score if duel.winner_id == duel.challenger_id else duel.challenged_score
-        
-        challenger = db.query(User).filter(User.id == duel.challenger_id).first()
-        challenged = db.query(User).filter(User.id == duel.challenged_id).first()
-        if challenger:
-            challenger.total_games += 1
-        if challenged:
-            challenged.total_games += 1
-        # 更新双方 Elo 天梯分（和胜负结算同一个事务提交）
-        mm.apply_duel_elo(db, duel)
-        db.commit()
-    
-    ws_manager.emit_to_users([duel.challenger_id, duel.challenged_id], {
+    ws_manager.emit_to_users([result["challenger_id"], result["challenged_id"]], {
         "type": "duel_answered",
         "data": {
-            "duel_id": duel.id,
+            "duel_id": duel_id,
             "round_number": request.round_number,
-            "answered_user_id": user.id,
-            "status": duel.status.value,
-            "is_completed": all_answered,
+            "challenger_score": result["challenger_score"],
+            "challenged_score": result["challenged_score"],
+            "status": result["status"],
+            "winner": result["winner_id"],
         }
     })
 
-    return {
-        "success": True,
-        "data": {
-            "duel_id": duel.id,
-            "round_number": request.round_number,
-            "is_correct": is_correct,
-            "score": points,
-            "time_bonus": request.time_left if is_correct else 0,
-            "challenger_score": duel.challenger_score,
-            "challenged_score": duel.challenged_score,
-            "status": duel.status.value,
-            "is_completed": all_answered
-        }
-    }
+    return {"success": True, "data": result}
+
+
 
 @router.get("/status/{duel_id}")
 def get_duel_status(
@@ -672,7 +583,11 @@ def get_duel_status(
                     "challenger_answered": r.challenger_answer is not None,
                     "challenged_answered": r.challenged_answer is not None,
                     "challenger_correct": bool(r.challenger_correct),
-                    "challenged_correct": bool(r.challenged_correct)
+                    "challenged_correct": bool(r.challenged_correct),
+                    "meaning": r.word.meaning if (
+                        duel.status == DuelStatus.COMPLETED
+                        or (r.challenger_answer is not None and r.challenged_answer is not None)
+                    ) else None
                 } for r in rounds
             ],
             "created_at": duel.created_at,

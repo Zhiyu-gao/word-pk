@@ -228,7 +228,6 @@ export interface DuelRound {
   round_number: number;
   word_id: number;
   word: string;
-  meaning: string;
   options: string[];
   phonetic?: string;
   time_limit: number;

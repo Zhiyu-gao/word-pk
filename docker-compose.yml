@@ -12,7 +12,7 @@ services:
       OCR_LLM_BASE_URL: http://host.docker.internal:11434/v1
       OCR_LLM_MODEL: qwen3.5:4b
       OCR_LLM_TIMEOUT: "180"
-      JWT_SECRET_KEY: word-pk-secret-key-2024
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

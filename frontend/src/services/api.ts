@@ -328,8 +328,8 @@ export const duelApi = {
     return response.data;
   },
 
-  answer: async (duelId: number, roundNumber: number, answer?: string, timeLeft = 0): Promise<ApiResponse<{ duel_id: number; round_number: number; is_correct: boolean; score: number; time_bonus: number; challenger_score: number; challenged_score: number; status: string; is_completed: boolean }>> => {
-    const response = await api.post(`/duel/answer/${duelId}`, { round_number: roundNumber, answer, time_left: timeLeft });
+  answer: async (duelId: number, roundNumber: number, answer?: string): Promise<ApiResponse<{ duel_id: number; round_number: number; is_correct: boolean; correct_meaning: string; score: number; time_bonus: number; challenger_score: number; challenged_score: number; status: string; is_completed: boolean }>> => {
+    const response = await api.post(`/duel/answer/${duelId}`, { round_number: roundNumber, answer });
     return response.data;
   },
 

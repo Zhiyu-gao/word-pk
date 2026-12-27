@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, TIMESTAMP, ForeignKey, Enum
+from sqlalchemy import Column, Integer, String, TIMESTAMP, ForeignKey, Enum, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from ..database import Base
@@ -27,6 +27,7 @@ class Duel(Base):
     created_at = Column(TIMESTAMP, default=func.current_timestamp())
     started_at = Column(TIMESTAMP)
     completed_at = Column(TIMESTAMP)
+    settled_at = Column(TIMESTAMP)
 
     challenger = relationship("User", foreign_keys=[challenger_id], backref="duels_initiated")
     challenged = relationship("User", foreign_keys=[challenged_id], backref="duels_received")
@@ -34,6 +35,7 @@ class Duel(Base):
 
 class DuelRound(Base):
     __tablename__ = "duel_rounds"
+    __table_args__ = (UniqueConstraint("duel_id", "round_number", name="uq_duel_round_number"),)
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     duel_id = Column(Integer, ForeignKey("duels.id"), nullable=False)
@@ -43,6 +45,10 @@ class DuelRound(Base):
     challenged_answer = Column(Integer)
     challenger_correct = Column(Integer, default=0)
     challenged_correct = Column(Integer, default=0)
+    challenger_started_at = Column(TIMESTAMP)
+    challenged_started_at = Column(TIMESTAMP)
+    challenger_answered_at = Column(TIMESTAMP)
+    challenged_answered_at = Column(TIMESTAMP)
     time_limit = Column(Integer, default=13)
 
     duel = relationship("Duel", backref="rounds")

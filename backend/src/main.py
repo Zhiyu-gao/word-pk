@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import inspect, text
 from .api import auth, words, game, admin, friend, chat, duel, vocab_books, ws, check_in, rewards, board, ai_game, mistakes, ocr, match
 from .database import engine, Base, SessionLocal
 
@@ -8,24 +7,12 @@ from .database import engine, Base, SessionLocal
 from . import models  # noqa: F401
 from .services.ai_game_service import seed_ai_stages
 from .services.mistake_service import record_answer  # noqa: F401  确保错题服务模块可被导入
+from .migrations import run_migrations
 
 Base.metadata.create_all(bind=engine)
 
 
-def ensure_sqlite_columns():
-    """轻量迁移：老 SQLite 库补上 vocab_books 的 kind/meta 列（新库已由 create_all 建好）。"""
-    inspector = inspect(engine)
-    if "vocab_books" not in inspector.get_table_names():
-        return
-    columns = {column["name"] for column in inspector.get_columns("vocab_books")}
-    with engine.begin() as conn:
-        if "kind" not in columns:
-            conn.execute(text("ALTER TABLE vocab_books ADD COLUMN kind VARCHAR(20) DEFAULT 'custom'"))
-        if "meta" not in columns:
-            conn.execute(text("ALTER TABLE vocab_books ADD COLUMN meta TEXT"))
-
-
-ensure_sqlite_columns()
+run_migrations(engine)
 seed_ai_stages()
 
 app = FastAPI(title="单词大作战 API", version="1.1.0")
