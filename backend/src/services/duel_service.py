@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from ..models.duel import Duel, DuelRound, DuelStatus
@@ -117,30 +117,29 @@ def submit_answer(
         db.refresh(duel)
 
         record_answer(db, user_id, duel_round.word, is_correct, selected_meaning or None, source="duel")
-        db.flush()
-        all_rounds = db.query(DuelRound).filter(DuelRound.duel_id == duel_id).all()
-        all_answered = all(
-            item.challenger_answer is not None and item.challenged_answer is not None
-            for item in all_rounds
+        # Completion is decided by the database in the same UPDATE that claims it.
+        # Even if two final answers raced, only one statement can change IN_PROGRESS.
+        unanswered_round = db.query(DuelRound.id).filter(
+            DuelRound.duel_id == duel.id,
+            (DuelRound.challenger_answer.is_(None)) | (DuelRound.challenged_answer.is_(None)),
+        ).exists()
+        winner_id = case(
+            (Duel.challenger_score > Duel.challenged_score, Duel.challenger_id),
+            (Duel.challenged_score > Duel.challenger_score, Duel.challenged_id),
+            else_=None,
         )
-
-        if all_answered:
-            winner_id = None
-            if duel.challenger_score > duel.challenged_score:
-                winner_id = duel.challenger_id
-            elif duel.challenged_score > duel.challenger_score:
-                winner_id = duel.challenged_id
-            completed = db.query(Duel).filter(
-                Duel.id == duel.id,
-                Duel.status == DuelStatus.IN_PROGRESS,
-            ).update({
-                Duel.status: DuelStatus.COMPLETED,
-                Duel.completed_at: now,
-                Duel.winner_id: winner_id,
-            }, synchronize_session=False)
-            if completed == 1:
-                db.refresh(duel)
-                settle_duel_once(db, duel, now)
+        completed = db.query(Duel).filter(
+            Duel.id == duel.id,
+            Duel.status == DuelStatus.IN_PROGRESS,
+            ~unanswered_round,
+        ).update({
+            Duel.status: DuelStatus.COMPLETED,
+            Duel.completed_at: now,
+            Duel.winner_id: winner_id,
+        }, synchronize_session=False)
+        db.refresh(duel)
+        if completed == 1:
+            settle_duel_once(db, duel, now)
 
         db.commit()
         return {
@@ -157,7 +156,7 @@ def submit_answer(
             "challenger_score": duel.challenger_score,
             "challenged_score": duel.challenged_score,
             "status": duel.status.value,
-            "is_completed": all_answered,
+            "is_completed": duel.status == DuelStatus.COMPLETED,
         }
     except Exception:
         db.rollback()
