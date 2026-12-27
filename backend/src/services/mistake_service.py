@@ -7,7 +7,7 @@ import random
 import re
 from datetime import datetime
 
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..models.mistake import UserMistake

@@ -30,9 +30,11 @@ import type {
   AIStageRun,
   AIStageAnswerResult,
   MistakeListData,
+  UserMistakeItem,
   GeneratedMistakeBank,
   OcrResult,
 } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -55,7 +57,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      const detail = error.response?.data?.detail;
+      const detail = getErrorResponseData(error).detail;
       const sentAuth = error.config?.headers?.Authorization || error.config?.headers?.authorization;
       const sentToken = typeof sentAuth === 'string' ? sentAuth.replace('Bearer ', '') : '';
       const currentToken = sessionStorage.getItem('token');
@@ -165,8 +167,11 @@ export const ocrApi = {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err: any = new Error((data as any)?.detail || `图片识别失败（HTTP ${res.status}）`);
-      err.response = { data, status: res.status };
+      const errorData = data as { detail?: string };
+      const err = new Error(errorData.detail || `图片识别失败（HTTP ${res.status}）`) as Error & {
+        response: { data: { detail?: string }; status: number };
+      };
+      err.response = { data: errorData, status: res.status };
       throw err;
     }
     return data as ApiResponse<OcrResult>;
@@ -502,7 +507,7 @@ export const mistakeApi = {
     phonetic?: string;
     example?: string;
     level?: number;
-  }): Promise<ApiResponse<{ mistake: any; stats: MistakeListData['stats'] }>> => {
+  }): Promise<ApiResponse<{ mistake: UserMistakeItem; stats: MistakeListData['stats'] }>> => {
     const response = await api.post('/mistakes/', payload);
     return response.data;
   },
@@ -517,7 +522,7 @@ export const mistakeApi = {
     return response.data;
   },
 
-  setMaster: async (mistakeId: number, mastered: boolean): Promise<ApiResponse<{ mistake: any; stats: MistakeListData['stats'] }>> => {
+  setMaster: async (mistakeId: number, mastered: boolean): Promise<ApiResponse<{ mistake: UserMistakeItem; stats: MistakeListData['stats'] }>> => {
     const response = await api.post(`/mistakes/${mistakeId}/master`, { mastered });
     return response.data;
   },

@@ -3,6 +3,7 @@ import { ArrowLeft, Star, Zap, Target, Trophy } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { gameApi } from '../services/api';
 import Timer from '../components/Timer';
+import { getErrorResponseData } from '../services/errors';
 
 interface BattleProps {
   onNavigate: (page: string) => void;
@@ -60,8 +61,8 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
       } else {
         setError(response.message || '开始游戏失败');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '开始游戏失败，请确认已登录');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '开始游戏失败，请确认已登录');
     } finally {
       setLoading(false);
     }
@@ -125,12 +126,12 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
         setShowResult(false);
         setIsAnimating(false);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '提交答案失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '提交答案失败');
       setShowResult(false);
       setIsAnimating(false);
     }
-  }, [showResult, currentGameId, currentWord, combo, correctCount, score, setCombo, setCorrectCount, setScore, setCurrentWord, setCurrentIndex]);
+  }, [showResult, currentGameId, currentWord, combo, correctCount, score, setCombo, setCorrectCount, setScore, setCurrentWord, setCurrentIndex, currentIndex]);
 
   const handleTimeout = useCallback(() => {
     if (!currentWord) return;

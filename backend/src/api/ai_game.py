@@ -10,17 +10,27 @@ from sqlalchemy.sql import func
 
 from ..database import get_db
 from ..models.ai_game import (
-    AIBattle, AIBattleRound, AIStage, AIStageProgress, AIStageRun, AIStageRunRound,
+    AIBattle,
+    AIBattleRound,
+    AIStage,
+    AIStageProgress,
+    AIStageRun,
+    AIStageRunRound,
 )
 from ..models.vocab_book import VocabBook
 from ..models.word import Word
+from ..services import matchmaking_service as mm
 from ..services.ai_game_service import (
-    TIME_LIMIT, ai_level_info, all_ai_levels, apply_ai_turn, build_options,
-    parse_levels, seed_ai_stages, serialize_source_settings,
+    TIME_LIMIT,
+    ai_level_info,
+    all_ai_levels,
+    apply_ai_turn,
+    build_options,
+    seed_ai_stages,
+    serialize_source_settings,
 )
 from ..services.ai_service import generate_comment, get_ai_status
 from ..services.mistake_service import record_answer as record_mistake_answer
-from ..services import matchmaking_service as mm
 from ..services.word_service import get_random_words_by_source
 from .auth import get_current_user
 
@@ -171,7 +181,6 @@ def start_new_rounds(db: Session, words_with_options: list[tuple[Word, list[str]
 @router.get("/status")
 def ai_status():
     info = get_ai_status(force=True)
-    word_total = None
     return {
         "success": True,
         "data": {

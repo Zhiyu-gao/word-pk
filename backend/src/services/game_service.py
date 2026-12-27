@@ -1,14 +1,15 @@
-from sqlalchemy.orm import Session
-from sqlalchemy import func
+import random
 from datetime import datetime
+from typing import Dict
 from uuid import uuid4
+
+from sqlalchemy.orm import Session
+
+from ..models.game_record import GameRecord
 from ..models.user import User
 from ..models.word import Word
-from ..models.game_record import GameRecord
-from ..schemas.game import GameStartRequest, GameAnswerRequest, GameAnswerResponse, RankingResponse
+from ..schemas.game import GameAnswerRequest, GameStartRequest, RankingResponse
 from .mistake_service import record_answer as record_mistake_answer
-from typing import List, Dict
-import random
 
 active_games: Dict[str, dict] = {}
 
@@ -185,4 +186,4 @@ def get_ranking(db: Session, limit: int = 10):
     
     return ranking
 
-from .word_service import get_random_words, get_random_distractors
+from .word_service import get_random_distractors, get_random_words

@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from ..schemas.game import GameStartRequest, GameAnswerRequest, GameRecordResponse, RankingResponse
-from ..services.game_service import start_game, submit_answer, get_game_records, get_ranking
+
 from ..database import get_db
+from ..schemas.game import GameAnswerRequest, GameStartRequest
+from ..services.game_service import get_game_records, get_ranking, start_game, submit_answer
 from .auth import get_current_user
 
 router = APIRouter()

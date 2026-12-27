@@ -1,7 +1,10 @@
-from sqlalchemy import BigInteger, Column, Integer, String, Boolean, TIMESTAMP, Enum
-from sqlalchemy.sql import func
-from ..database import Base
 import enum
+
+from sqlalchemy import TIMESTAMP, BigInteger, Column, Enum, Integer, String
+from sqlalchemy.sql import func
+
+from ..database import Base
+
 
 class RoleEnum(enum.Enum):
     ADMIN = "admin"

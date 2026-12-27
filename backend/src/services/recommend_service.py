@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import math
 import random
-import re
 from difflib import SequenceMatcher
 
 try:  # wordfreq 在 backend 虚拟环境里已安装；缺失时降级为常量

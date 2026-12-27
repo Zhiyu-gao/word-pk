@@ -9,11 +9,10 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dotenv import load_dotenv
-
-from src.database import Base, engine, SessionLocal
 from src import models  # noqa: F401  确保所有表已注册
+from src.database import Base, SessionLocal, engine
+from src.models.user import RoleEnum, User
 from src.services.ai_game_service import seed_ai_stages
-from src.models.user import User, RoleEnum
 
 load_dotenv()
 

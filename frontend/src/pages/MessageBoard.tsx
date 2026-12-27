@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { MessageCircle, RefreshCw, Send, Trash2, UserCircle } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { boardApi } from '../services/api';
 import type { BoardMessage } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface MessageBoardProps {
   onNavigate: (page: string) => void;
@@ -17,7 +18,7 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
   const [total, setTotal] = useState(0);
   const isAdmin = user?.role === 'admin';
 
-  const loadMessages = async () => {
+  const loadMessages = useCallback(async () => {
     setLoading(true);
     try {
       const response = await boardApi.list({ page: 1, limit: 50 });
@@ -25,18 +26,18 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
         setMessages(response.data.messages);
         setTotal(response.data.total);
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '加载留言失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '加载留言失败');
     } finally {
       setLoading(false);
     }
-  };
+  }, [setNotification]);
 
   useEffect(() => {
     loadMessages();
     const timer = window.setInterval(loadMessages, 10000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [loadMessages]);
 
   useEffect(() => {
     const handleWsMessage = (event: Event) => {
@@ -80,8 +81,8 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
         setTotal(current => current + 1);
         setNotification('留言已发布');
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '发布留言失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '发布留言失败');
     } finally {
       setSending(false);
     }
@@ -99,8 +100,8 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
         setTotal(current => Math.max(0, current - 1));
         setNotification('留言已删除');
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '删除留言失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '删除留言失败');
     }
   };
 

@@ -1,10 +1,17 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
-from sqlalchemy.orm import Session
-from ..schemas.words import WordResponse, WordListResponse
-from ..services.word_service import get_words, get_word_by_id, get_random_words, get_random_words_by_source
-from ..database import get_db
-from .auth import get_current_user
 from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..schemas.words import WordListResponse, WordResponse
+from ..services.word_service import (
+    get_random_words,
+    get_random_words_by_source,
+    get_word_by_id,
+    get_words,
+)
+from .auth import get_current_user
 
 router = APIRouter()
 

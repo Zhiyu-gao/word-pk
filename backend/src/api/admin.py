@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+
 from ..database import get_db
-from ..models.user import User, RoleEnum
 from ..models.login_log import LoginLog
+from ..models.user import RoleEnum, User
 from ..schemas.auth import UserResponse
 from ..services.ws_manager import ws_manager
 from .auth import get_current_admin

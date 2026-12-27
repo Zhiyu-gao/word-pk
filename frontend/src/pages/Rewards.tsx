@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { BookOpen, Gift, History, Notebook, Package, Plus, Power, PowerOff, RefreshCw, Smartphone, Ticket, Trophy } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { rewardApi } from '../services/api';
 import type { RewardPrize, RewardPrizeMutation, RewardRedemption } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface RewardsProps {
   onNavigate: (page: string) => void;
@@ -38,7 +39,7 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
 
   const isAdmin = user?.role === 'admin';
 
-  const loadRewards = async () => {
+  const loadRewards = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     try {
@@ -61,12 +62,12 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
       } else {
         setAdminPrizes([]);
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '加载兑奖中心失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '加载兑奖中心失败');
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, isAdmin, setNotification]);
 
   const handleCreatePrize = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -84,8 +85,8 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
         setPrizeForm(emptyPrizeForm);
         await loadRewards();
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '创建商品失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '创建商品失败');
     } finally {
       setSavingPrize(false);
     }
@@ -99,15 +100,15 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
         setNotification(response.message || (!prize.is_active ? '商品已上架' : '商品已下架'));
         await loadRewards();
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '更新商品状态失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '更新商品状态失败');
     }
   };
 
   useEffect(() => {
     setTotalScore(user?.total_score || 0);
     loadRewards();
-  }, [user?.id, user?.total_score]);
+  }, [user?.id, user?.total_score, loadRewards]);
 
   const handleRedeem = async (prize: RewardPrize) => {
     if (!user || redeemingId) return;
@@ -122,8 +123,8 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
         setNotification(response.message || `兑换成功：${prize.name}`);
         await loadRewards();
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '兑换失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '兑换失败');
     } finally {
       setRedeemingId(null);
     }

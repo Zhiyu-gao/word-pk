@@ -1,6 +1,7 @@
 import asyncio
-from fastapi.encoders import jsonable_encoder
+
 from fastapi import WebSocket
+from fastapi.encoders import jsonable_encoder
 
 
 class WebSocketManager:

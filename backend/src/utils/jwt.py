@@ -1,7 +1,8 @@
 import os
 from datetime import datetime, timedelta, timezone
-from jose import JWTError, jwt
+
 import bcrypt
+from jose import JWTError, jwt
 
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
 if len(SECRET_KEY) < 32:

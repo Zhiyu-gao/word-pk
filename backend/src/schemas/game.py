@@ -1,5 +1,7 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
-from typing import List, Optional
+
 
 class GameStartRequest(BaseModel):
     mode: str = Field(..., pattern="^(single|multi)$", description="游戏模式：single或multi")

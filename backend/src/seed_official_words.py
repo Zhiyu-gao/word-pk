@@ -1,6 +1,6 @@
+from .data.official_words import OFFICIAL_WORDS
 from .database import SessionLocal
 from .models.word import Word
-from .data.official_words import OFFICIAL_WORDS
 
 
 def seed_official_words():

@@ -1,7 +1,8 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
 from ..database import SessionLocal
 from ..models.friend_relation import FriendRelation, FriendStatus
-from ..models.user import User, RoleEnum
+from ..models.user import RoleEnum, User
 from ..services.auth_service import get_user_by_id
 from ..services.ws_manager import ws_manager
 from ..utils.jwt import decode_access_token

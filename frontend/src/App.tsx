@@ -23,6 +23,8 @@ function AppContent() {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
   const { user, notification, setNotification, setUser } = useGame();
 
+  const userId = user?.id;
+
   useEffect(() => {
     const handleAuthExpired = () => {
       setUser(null);
@@ -36,7 +38,7 @@ function AppContent() {
 
   useEffect(() => {
     const token = sessionStorage.getItem('token');
-    if (!user || !token) return;
+    if (!userId || !token) return;
 
     let reconnectTimer: number | undefined;
     let manuallyClosed = false;
@@ -57,7 +59,7 @@ function AppContent() {
             setNotification('对方拒绝了挑战');
           } else if (message.type === 'challenge_cancelled') {
             setNotification('对方取消了挑战');
-          } else if (message.type === 'duel_forfeited' && message.data.forfeiter_id !== user.id) {
+          } else if (message.type === 'duel_forfeited' && message.data.forfeiter_id !== userId) {
             setNotification('对方已退出，本场你获胜');
           }
         } catch (error) {
@@ -79,7 +81,7 @@ function AppContent() {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [user?.id, setNotification]);
+  }, [userId, setNotification]);
 
   const handleNavigate = (page: string) => {
     setCurrentPage(page as PageType);

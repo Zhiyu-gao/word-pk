@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle, Clock, Swords, Trophy, XCircle } from 'lucide-r
 import { duelApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import type { DuelStartResponse } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface DuelBattleProps {
   onNavigate: (page: string) => void;
@@ -85,8 +86,8 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
         await refreshStatus(duelId);
         setShowForfeitConfirm(false);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '退出对战失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '退出对战失败');
     } finally {
       setForfeiting(false);
     }
@@ -106,15 +107,15 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
           setDuel(response.data);
           await refreshStatus(duelId);
         }
-      } catch (err: any) {
-        setError(err.response?.data?.detail || '进入对战失败');
+      } catch (err) {
+        setError(getErrorResponseData(err).detail || '进入对战失败');
       } finally {
         setLoading(false);
       }
     };
 
     start();
-  }, [duelId]);
+  }, [duelId, refreshStatus]);
 
   useEffect(() => {
     const handleWsMessage = (event: Event) => {
@@ -147,12 +148,12 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
         });
         await refreshStatus(duel.duel_id);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '提交答案失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '提交答案失败');
     } finally {
       setSubmitting(false);
     }
-  }, [duel, currentRound, submitting, result, myAnswered, timeLeft]);
+  }, [duel, currentRound, submitting, result, myAnswered, refreshStatus]);
 
   useEffect(() => {
     if (!currentRound) return;
@@ -160,7 +161,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
     setSelectedOption(null);
     setResult(null);
     setError('');
-  }, [currentRound?.round_number]);
+  }, [currentRound]);
 
   useEffect(() => {
     if (!currentRound || myAnswered || submitting || result || status?.status === 'completed') return;

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+
 class UserCreate(BaseModel):
     email: EmailStr | None = Field(None, description="用户邮箱")
     password: str = Field(..., min_length=6, description="密码（至少6位）")

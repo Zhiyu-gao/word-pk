@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
-from ..schemas.auth import UserCreate, UserLogin, UserResponse
-from ..services.auth_service import register_user, login_user, get_user_by_id
-from ..utils.jwt import decode_access_token
+
 from ..database import get_db
 from ..models.user import RoleEnum
+from ..schemas.auth import UserCreate, UserLogin, UserResponse
+from ..services.auth_service import get_user_by_id, login_user, register_user
+from ..utils.jwt import decode_access_token
 
 router = APIRouter()
 

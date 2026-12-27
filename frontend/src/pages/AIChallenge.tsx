@@ -4,6 +4,7 @@ import { aiApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import type { AIStage, AIStageAnswerResult, AIStageRun, AIStatus } from '../types';
 import AIQuestionCard from '../components/AIQuestionCard';
+import { getErrorResponseData } from '../services/errors';
 
 interface AIChallengeProps {
   onNavigate: (page: string) => void;
@@ -55,8 +56,8 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
         setStages(response.data.stages);
         setAiInfo(response.data.ai);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '加载闯关地图失败，请确认已登录');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '加载闯关地图失败，请确认已登录');
     } finally {
       setLoading(false);
     }
@@ -87,8 +88,8 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       if (response.success) {
         applyRun(response.data);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '开始关卡失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '开始关卡失败');
     } finally {
       setStartingId(null);
       setRestarting(false);
@@ -120,8 +121,8 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       } else {
         submitLock.current = false;
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '提交答案失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '提交答案失败');
       submitLock.current = false;
     } finally {
       setSubmitting(false);

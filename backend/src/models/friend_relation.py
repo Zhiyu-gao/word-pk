@@ -1,8 +1,11 @@
-from sqlalchemy import Column, Integer, TIMESTAMP, ForeignKey, Enum
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
-from ..database import Base
 import enum
+
+from sqlalchemy import TIMESTAMP, Column, Enum, ForeignKey, Integer
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..database import Base
+
 
 class FriendStatus(enum.Enum):
     PENDING = "pending"

@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
 from ..database import get_db
-from ..models.user import User
 from ..models.chat_message import ChatMessage
 from ..models.friend_relation import FriendRelation, FriendStatus
+from ..models.user import User
 from .auth import get_current_user
 
 router = APIRouter()

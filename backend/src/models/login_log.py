@@ -1,7 +1,9 @@
-from sqlalchemy import Column, Integer, String, TIMESTAMP, ForeignKey
-from sqlalchemy.sql import func
+from sqlalchemy import TIMESTAMP, Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
 from ..database import Base
+
 
 class LoginLog(Base):
     __tablename__ = "login_logs"

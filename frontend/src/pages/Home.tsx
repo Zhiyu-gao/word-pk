@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { friendApi, duelApi, vocabBookApi, aiApi, matchApi } from '../services/api';
 import type { AILevelInfo, ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
@@ -86,6 +87,9 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const [aiBookId, setAiBookId] = useState<number | null>(null);
   const [aiOnline, setAiOnline] = useState<boolean | null>(null);
   const [aiModelName, setAiModelName] = useState('Qwen3.5-0.8B');
+  const pendingChallengeDuelId = pendingChallenge?.duelId;
+  const pendingChallengeStatus = pendingChallenge?.status;
+  const pendingChallengeSecondsLeft = pendingChallenge?.secondsLeft;
 
   useEffect(() => {
     aiApi.status()
@@ -122,7 +126,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   }, [user]);
 
   useEffect(() => {
-    if (!pendingChallenge || pendingChallenge.status !== 'pending') return;
+    if (pendingChallengeStatus !== 'pending') return;
 
     const timer = window.setInterval(() => {
       setPendingChallenge(current => {
@@ -135,7 +139,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [pendingChallenge?.duelId, pendingChallenge?.status]);
+  }, [pendingChallengeDuelId, pendingChallengeStatus]);
 
   useEffect(() => {
     const handleWsMessage = (event: Event) => {
@@ -212,15 +216,15 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
     window.addEventListener('wordpk-ws', handleWsMessage);
     return () => window.removeEventListener('wordpk-ws', handleWsMessage);
-  }, [onNavigate]);
+  }, [onNavigate, setNotification]);
 
-  const enterMatchedDuel = (duelId: number, opponentName?: string) => {
+  const enterMatchedDuel = useCallback((duelId: number, opponentName?: string) => {
     if (sessionStorage.getItem('activeDuelId') === String(duelId)) return;
     sessionStorage.setItem('activeDuelId', String(duelId));
     setMatchStatus(null);
     setNotification(opponentName ? `匹配成功！对手：${opponentName}` : '匹配成功，对战即将开始');
     onNavigate('duel-battle');
-  };
+  }, [onNavigate, setNotification]);
 
   useEffect(() => {
     if (matchStatus?.status !== 'searching') return;
@@ -246,18 +250,18 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [matchStatus?.status]);
+  }, [matchStatus?.status, enterMatchedDuel]);
 
   useEffect(() => {
-    if (!pendingChallenge || pendingChallenge.status !== 'pending' || pendingChallenge.secondsLeft > 0) return;
+    if (pendingChallengeStatus !== 'pending' || pendingChallengeSecondsLeft === undefined || pendingChallengeSecondsLeft > 0 || pendingChallengeDuelId === undefined) return;
 
     const expireChallenge = async () => {
       try {
-        await duelApi.cancel(pendingChallenge.duelId);
+        await duelApi.cancel(pendingChallengeDuelId);
       } catch (error) {
         console.error('Failed to cancel expired duel:', error);
       } finally {
-        setPendingChallenge(current => current && current.duelId === pendingChallenge.duelId
+        setPendingChallenge(current => current && current.duelId === pendingChallengeDuelId
           ? { ...current, status: 'expired' }
           : current
         );
@@ -265,7 +269,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     };
 
     expireChallenge();
-  }, [pendingChallenge?.duelId, pendingChallenge?.secondsLeft, pendingChallenge?.status]);
+  }, [pendingChallengeDuelId, pendingChallengeSecondsLeft, pendingChallengeStatus]);
 
   const fetchFriends = async () => {
     const response = await friendApi.getFriends();
@@ -457,8 +461,8 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         });
         setChallengeTarget(null);
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '发起挑战失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '发起挑战失败');
     }
   };
 
@@ -538,8 +542,8 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           setMatchStatus(response.data);
         }
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '进入匹配失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '进入匹配失败');
     } finally {
       setMatchBusy(false);
     }

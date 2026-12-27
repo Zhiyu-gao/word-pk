@@ -19,7 +19,6 @@ import time
 import urllib.error
 import urllib.request
 
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..models.word import Word

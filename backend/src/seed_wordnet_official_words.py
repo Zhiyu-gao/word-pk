@@ -7,7 +7,6 @@ from wordfreq import top_n_list, zipf_frequency
 from .database import SessionLocal
 from .models.word import Word
 
-
 TARGET_PER_LEVEL = 1000
 SCAN_WORD_COUNT = 100000
 
@@ -160,7 +159,6 @@ def word_meaning_and_example(word: str):
 
 
 def generated_candidates(existing_words: set[str]):
-    from nltk.corpus import wordnet as wn
 
     warnings.filterwarnings("ignore")
     seen = set(existing_words)

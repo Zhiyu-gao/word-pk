@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Lock, Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { authApi } from '../services/api';
+import { getErrorResponseData } from '../services/errors';
 
 interface AuthProps {
   onNavigate: (page: string) => void;
@@ -42,8 +43,8 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
       } else {
         setError('登录失败');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '网络错误或服务器问题');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '网络错误或服务器问题');
     } finally {
       setLoading(false);
     }
@@ -99,8 +100,8 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
       } else {
         setError('登录失败');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '网络错误或服务器问题');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '网络错误或服务器问题');
     } finally {
       setLoading(false);
     }

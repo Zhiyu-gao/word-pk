@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, Users, Clock, Globe, Shield, Crown, Search, Wifi, WifiOff, Trophy } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { adminApi } from '../services/api';
@@ -24,40 +24,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ onNavigate }) => {
   const [selectedRole, setSelectedRole] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 检查是否是管理员
-  const isAdmin = user?.role === 'admin';
-
-  useEffect(() => {
-    if (!isAdmin) {
-      return;
-    }
-    fetchUsers();
-  }, [isAdmin, page, selectedRole]);
-
-  useEffect(() => {
-    if (!isAdmin) return;
-
-    const handleWsMessage = (event: Event) => {
-      const message = (event as CustomEvent).detail;
-      if (message.type !== 'online_status_changed') return;
-
-      const changedUserId = message.data.user_id;
-      const isOnline = Boolean(message.data.is_online);
-      setStats(current => ({
-        ...current,
-        onlineTotal: Math.max(0, current.onlineTotal + (isOnline ? 1 : -1)),
-      }));
-      setUsers(current => current.map(item => item.id === changedUserId
-        ? { ...item, is_online: isOnline }
-        : item
-      ));
-    };
-
-    window.addEventListener('wordpk-ws', handleWsMessage);
-    return () => window.removeEventListener('wordpk-ws', handleWsMessage);
-  }, [isAdmin]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       const params: { page: number; limit: number; role?: string } = {
@@ -84,7 +51,40 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ onNavigate }) => {
     } finally {
       setLoading(false);
     }
-  };
+    }, [page, limit, selectedRole]);
+
+  // 检查是否是管理员
+  const isAdmin = user?.role === 'admin';
+
+  useEffect(() => {
+    if (!isAdmin) {
+      return;
+    }
+    fetchUsers();
+  }, [isAdmin, fetchUsers]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    const handleWsMessage = (event: Event) => {
+      const message = (event as CustomEvent).detail;
+      if (message.type !== 'online_status_changed') return;
+
+      const changedUserId = message.data.user_id;
+      const isOnline = Boolean(message.data.is_online);
+      setStats(current => ({
+        ...current,
+        onlineTotal: Math.max(0, current.onlineTotal + (isOnline ? 1 : -1)),
+      }));
+      setUsers(current => current.map(item => item.id === changedUserId
+        ? { ...item, is_online: isOnline }
+        : item
+      ));
+    };
+
+    window.addEventListener('wordpk-ws', handleWsMessage);
+    return () => window.removeEventListener('wordpk-ws', handleWsMessage);
+  }, [isAdmin]);
 
   const handleUpdateRole = async (userId: number, role: string) => {
     try {

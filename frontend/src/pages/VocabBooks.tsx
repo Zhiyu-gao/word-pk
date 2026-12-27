@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { BookOpen, Camera, Plus, Save } from 'lucide-react';
 import { vocabBookApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import HandwritingImport from '../components/HandwritingImport';
 import type { VocabBook, VocabBookDetail } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface VocabBooksProps {
   onNavigate?: (page: string) => void;
@@ -19,15 +20,13 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showOcr, setShowOcr] = useState(false);
 
-  const fetchBooks = async () => {
+  const fetchBooks = useCallback(async () => {
     const response = await vocabBookApi.list();
     if (response.success) {
       setBooks(response.data);
-      if (!selectedBookId && response.data.length > 0) {
-        setSelectedBookId(response.data[0].id);
-      }
+      setSelectedBookId(current => current || response.data[0]?.id || null);
     }
-  };
+  }, []);
 
   const fetchBookDetail = async (bookId: number) => {
     const response = await vocabBookApi.get(bookId);
@@ -40,7 +39,7 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
     if (user) {
       fetchBooks();
     }
-  }, [user]);
+  }, [user, fetchBooks]);
 
   useEffect(() => {
     setShowOcr(false);
@@ -67,8 +66,8 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
         await fetchBooks();
         setNotification('词汇本已创建');
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '创建失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '创建失败');
     } finally {
       setIsLoading(false);
     }
@@ -92,8 +91,8 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
         await fetchBooks();
         setNotification('单词已加入词汇本');
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '添加单词失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '添加单词失败');
     } finally {
       setIsLoading(false);
     }

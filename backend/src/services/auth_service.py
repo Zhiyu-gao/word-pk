@@ -1,13 +1,20 @@
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
-from fastapi import HTTPException, status
-from ..models.user import User
-from ..models.login_log import LoginLog
-from ..schemas.auth import UserCreate, UserLogin
-from ..utils.jwt import ACCESS_TOKEN_EXPIRE_MINUTES, verify_password, get_password_hash, create_access_token
 from datetime import timedelta
+
+from fastapi import HTTPException, status
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
+
+from ..models.login_log import LoginLog
+from ..models.user import User
+from ..schemas.auth import UserCreate, UserLogin
+from ..utils.jwt import (
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    create_access_token,
+    get_password_hash,
+    verify_password,
+)
 
 
 def normalize_user_agent(user_agent: str | None) -> str | None:

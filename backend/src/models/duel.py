@@ -1,8 +1,11 @@
-from sqlalchemy import Column, Integer, String, TIMESTAMP, ForeignKey, Enum, UniqueConstraint
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
-from ..database import Base
 import enum
+
+from sqlalchemy import TIMESTAMP, Column, Enum, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..database import Base
+
 
 class DuelStatus(enum.Enum):
     PENDING = "pending"

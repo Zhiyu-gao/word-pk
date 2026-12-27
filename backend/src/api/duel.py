@@ -1,18 +1,21 @@
-from fastapi import APIRouter, Body, Depends, HTTPException, status, Query
+import random
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
-import random
-from datetime import datetime, timedelta, timezone
+
 from ..database import get_db
-from ..models.user import User
-from ..models.word import Word
 from ..models.duel import Duel, DuelRound, DuelStatus
 from ..models.friend_relation import FriendRelation, FriendStatus
+from ..models.user import User
 from ..models.vocab_book import VocabBook
+from ..models.word import Word
+from ..services.duel_service import DuelServiceError, settle_duel_once
+from ..services.duel_service import submit_answer as submit_duel_answer
 from ..services.word_service import get_random_distractors, get_random_words_by_source
 from ..services.ws_manager import ws_manager
-from ..services.duel_service import DuelServiceError, settle_duel_once, submit_answer as submit_duel_answer
 from .auth import get_current_user
 
 router = APIRouter()

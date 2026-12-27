@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Camera, CheckCircle2, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { mistakeApi, ocrApi, vocabBookApi } from '../services/api';
 import type { OcrWordItem } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface HandwritingImportProps {
   /** mistakes：导入「我的错题本」；vocab：导入指定的词汇本 */
@@ -112,9 +113,9 @@ const HandwritingImport: React.FC<HandwritingImportProps> = ({ mode, bookId, boo
         setError('识别失败，请重试');
       }
       setPhase('review');
-    } catch (err: any) {
+    } catch (err) {
       setPhase('idle');
-      setError(err.response?.data?.detail || '识别失败，请检查识别模型服务是否启动');
+      setError(getErrorResponseData(err).detail || '识别失败，请检查识别模型服务是否启动');
     }
   }, [previewUrl]);
 
@@ -166,8 +167,8 @@ const HandwritingImport: React.FC<HandwritingImportProps> = ({ mode, bookId, boo
               phonetic: item.phonetic || undefined,
             });
             ok += 1;
-          } catch (err: any) {
-            failures.push(`${item.word}：${err.response?.data?.detail || '失败'}`);
+          } catch (err) {
+            failures.push(`${item.word}：${getErrorResponseData(err).detail || '失败'}`);
           }
         }
         setDoneNote(`已向「${bookName || '词汇本'}」导入 ${ok} 个单词${failures.length ? `，${failures.length} 个失败` : ''}`);
@@ -176,8 +177,8 @@ const HandwritingImport: React.FC<HandwritingImportProps> = ({ mode, bookId, boo
         setPhase('idle');
         setPreviewUrl((old) => { if (old) URL.revokeObjectURL(old); return ''; });
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '导入失败，请重试');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '导入失败，请重试');
     } finally {
       setImporting(false);
     }

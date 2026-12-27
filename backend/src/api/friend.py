@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from ..database import get_db
-from ..models.user import User
 from ..models.friend_relation import FriendRelation, FriendStatus
-from ..schemas.auth import UserResponse
+from ..models.user import User
 from ..services.ws_manager import ws_manager
 from .auth import get_current_user
 

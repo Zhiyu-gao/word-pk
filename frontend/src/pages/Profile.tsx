@@ -3,6 +3,7 @@ import { ArrowLeft, Star, Flame, Target, Calendar, UserCircle, Settings, Gift, C
 import { useGame } from '../context/GameContext';
 import { checkInApi, gameApi } from '../services/api';
 import type { CheckInStatus, GameRecord } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface ProfileProps {
   onNavigate: (page: string) => void;
@@ -38,8 +39,8 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
         setUser(response.data.user);
         setNotification(`签到成功，获得 ${response.data.reward_score} 积分`);
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '签到失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '签到失败');
       const statusResponse = await checkInApi.status();
       if (statusResponse.success) setCheckInStatus(statusResponse.data);
     } finally {

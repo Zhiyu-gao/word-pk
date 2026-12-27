@@ -4,6 +4,7 @@ import { aiApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import type { AIBattleAnswerResult, AIBattleInfo } from '../types';
 import AIQuestionCard from '../components/AIQuestionCard';
+import { getErrorResponseData } from '../services/errors';
 
 interface AIBattleProps {
   onNavigate: (page: string) => void;
@@ -65,8 +66,8 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
       } else {
         setError('创建 AI 对战失败');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '进入 AI 对战失败，请确认已登录且后端已启动');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '进入 AI 对战失败，请确认已登录且后端已启动');
     } finally {
       setLoading(false);
       setRestarting(false);
@@ -104,8 +105,8 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
         } else {
           setError('没有找到进行中的 AI 对战，请回首页选择难度开始');
         }
-      } catch (err: any) {
-        setError(err.response?.data?.detail || '加载 AI 对战失败');
+      } catch (err) {
+        setError(getErrorResponseData(err).detail || '加载 AI 对战失败');
       } finally {
         setLoading(false);
       }
@@ -134,8 +135,8 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
       } else {
         submitLock.current = false;
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '提交答案失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '提交答案失败');
       submitLock.current = false;
     } finally {
       setSubmitting(false);

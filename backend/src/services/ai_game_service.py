@@ -1,7 +1,6 @@
 """AI 对战 / AI 闯关的公共逻辑：出题、AI 作答、关卡种子。"""
 from __future__ import annotations
 
-import json
 import random
 
 from sqlalchemy import or_
@@ -9,7 +8,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 
 from ..database import SessionLocal
-from ..models.ai_game import AIBattle, AIBattleRound, AIStage, AIStageRun, AIStageRunRound
+from ..models.ai_game import AIStage
 from ..models.word import Word
 from ..services.ai_service import AI_LEVELS, ask_ai_choice
 from ..services.word_service import get_random_words_by_source

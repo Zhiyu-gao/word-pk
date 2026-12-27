@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Volume2, Star, Check, RefreshCw, Keyboard } from 'lucide-react';
 import { vocabBookApi, wordApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import type { ChallengeSourceMode, VocabBook, Word } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface StudyProps {
   onNavigate?: (page: string) => void;
@@ -15,7 +16,7 @@ interface SpellingResult {
   answer: string;
 }
 
-const Study: React.FC<StudyProps> = ({ onNavigate: _onNavigate }) => {
+const Study: React.FC<StudyProps> = () => {
   const { user, setNotification } = useGame();
   const [words, setWords] = useState<Word[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -33,7 +34,7 @@ const Study: React.FC<StudyProps> = ({ onNavigate: _onNavigate }) => {
   const [selectedBookIds, setSelectedBookIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchWords = async () => {
+  const fetchWords = useCallback(async () => {
     setIsLoading(true);
     try {
       const response = user
@@ -56,18 +57,18 @@ const Study: React.FC<StudyProps> = ({ onNavigate: _onNavigate }) => {
         setSpellingResults({});
         setSpellingFeedback(null);
       }
-    } catch (error: any) {
-      setNotification(error.response?.data?.detail || '加载单词失败');
+    } catch (error) {
+      setNotification(getErrorResponseData(error).detail || '加载单词失败');
       setWords([]);
       setStudyStage('cards');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user, sourceMode, selectedLevel, selectedBookIds, reviewMode, setNotification]);
 
   useEffect(() => {
     fetchWords();
-  }, [user, sourceMode, selectedLevel, selectedBookIds.join(','), reviewMode]);
+  }, [fetchWords]);
 
   useEffect(() => {
     const fetchBooks = async () => {

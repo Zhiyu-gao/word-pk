@@ -6,6 +6,7 @@ import { mistakeApi } from '../services/api';
 import { useGame } from '../context/GameContext';
 import HandwritingImport from '../components/HandwritingImport';
 import type { GeneratedMistakeBank, MistakeListData, UserMistakeItem, VocabBook } from '../types';
+import { getErrorResponseData } from '../services/errors';
 
 interface MistakesProps {
   onNavigate: (page: string) => void;
@@ -50,8 +51,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setMistakes(response.data.mistakes);
         setStats(response.data.stats);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '加载错题本失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '加载错题本失败');
     } finally {
       setLoading(false);
     }
@@ -97,8 +98,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setShowAdd(false);
         await refresh();
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '添加失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '添加失败');
     } finally {
       setSubmitting(false);
     }
@@ -117,8 +118,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setShowImport(false);
         await refresh();
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '导入失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '导入失败');
     } finally {
       setSubmitting(false);
     }
@@ -133,8 +134,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setNotification(item.mastered ? '已移回待巩固' : '已标记为掌握');
         await refresh();
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '操作失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '操作失败');
     } finally {
       setBusyId(null);
     }
@@ -149,8 +150,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setNotification('已从错题本移除');
         await refresh();
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '删除失败');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '删除失败');
     } finally {
       setBusyId(null);
     }
@@ -167,8 +168,8 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
         setNotification('AI 强化词库已生成');
         await loadBooks();
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || '生成失败，请先在错题本里放几道题');
+    } catch (err) {
+      setError(getErrorResponseData(err).detail || '生成失败，请先在错题本里放几道题');
     } finally {
       setGenerating(false);
     }

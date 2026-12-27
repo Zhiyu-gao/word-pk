@@ -1,13 +1,30 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import auth, words, game, admin, friend, chat, duel, vocab_books, ws, check_in, rewards, board, ai_game, mistakes, ocr, match
-from .database import engine, Base, SessionLocal
 
 # 注册所有模型后建表（含 AI 对战 / AI 闯关 / 错题本相关表）
 from . import models  # noqa: F401
+from .api import (
+    admin,
+    ai_game,
+    auth,
+    board,
+    chat,
+    check_in,
+    duel,
+    friend,
+    game,
+    match,
+    mistakes,
+    ocr,
+    rewards,
+    vocab_books,
+    words,
+    ws,
+)
+from .database import Base, SessionLocal, engine
+from .migrations import run_migrations
 from .services.ai_game_service import seed_ai_stages
 from .services.mistake_service import record_answer  # noqa: F401  确保错题服务模块可被导入
-from .migrations import run_migrations
 
 Base.metadata.create_all(bind=engine)
 
@@ -52,6 +69,7 @@ def read_root():
 @app.get("/api/health")
 def health():
     from sqlalchemy import func
+
     from .models.word import Word
     from .services.ai_service import get_ai_status
 
