@@ -14,8 +14,9 @@
       cost = |R_我 - R_对手| + 40 × [词库来源不同] - 0.2 × min(对手等待秒数, 60)
   在窗口范围内的对手里取代价最小者，直接创建一场 ACCEPTED 状态的对战并生成 10 道题，
   通过 WebSocket 给双方推 match_found；客户端也可以轮询 /api/match/status。
+  除了入队时尝试配对，每次 /api/match/status 轮询也会让队列中已经满足窗口条件的玩家自动配对；
   等满 30 秒还没匹配到人时，status 返回 ai_fallback_ready=true 和按当前分推荐的 AI 等级，
-  前端可以直接转入 AI 对战，避免无限空等。
+  前端可以直接转入本地 AI 陪练（规则引擎），避免无限空等。
 """
 from __future__ import annotations
 
@@ -432,6 +433,28 @@ def _create_match_locked(db: Session, entry_a: QueueEntry, entry_b: QueueEntry, 
     return _RECENT_MATCHES[entry_a.user_id]
 
 
+def _pair_waiting_locked(db: Session, now: float) -> None:
+    """让队列里已经互相满足窗口条件的老玩家也能配对。
+
+    原实现只在「新玩家入队」时触发一次匹配：如果 A、B 先后入队时窗口还不够大，
+    之后双方等待时间变长、窗口扩大了也不会自动碰面。这里在入队和每次状态轮询时
+    都按入队先后扫描队列，把当前窗口内最合适的两人配成一场，等待越久越优先。
+    """
+    while True:
+        waiting = sorted(_QUEUE.values(), key=lambda e: e.joined_at)
+        paired = False
+        for entry in waiting:
+            if entry.user_id not in _QUEUE:
+                continue
+            opponent = _find_candidate_locked(entry, now)
+            if opponent is not None:
+                _create_match_locked(db, entry, opponent, now)
+                paired = True
+                break
+        if not paired:
+            return
+
+
 def _status_locked(db: Session, user_id: int, now: float) -> dict:
     recent = _RECENT_MATCHES.get(user_id)
     if recent:
@@ -497,6 +520,7 @@ def enqueue(db: Session, user: User, source_mode: str = "official",
         opponent = _find_candidate_locked(entry, now)
         if opponent is not None:
             _create_match_locked(db, entry, opponent, now)
+        _pair_waiting_locked(db, now)
         return _status_locked(db, user.id, now)
 
 
@@ -504,6 +528,7 @@ def get_status(db: Session, user_id: int) -> dict:
     with _LOCK:
         now = time.time()
         _sweep_locked(now)
+        _pair_waiting_locked(db, now)
         return _status_locked(db, user_id, now)
 
 

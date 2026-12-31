@@ -24,7 +24,6 @@ from ..services.ai_game_service import (
     TIME_LIMIT,
     ai_level_info,
     all_ai_levels,
-    apply_ai_turn,
     apply_rule_ai_turn,
     build_options,
     rule_ai_status,
@@ -272,7 +271,7 @@ def answer_ai_battle(
     round_item.user_correct = 1 if user_correct else 0
     round_item.user_score = user_score
 
-    ai_turn = apply_ai_turn(round_item.word, options, battle.ai_level)
+    ai_turn = apply_rule_ai_turn(round_item.word, options, battle.ai_level)
     round_item.ai_answer = ai_turn["answer"]
     round_item.ai_correct = 1 if ai_turn["correct"] else 0
     round_item.ai_score = ai_turn["score"]

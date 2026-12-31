@@ -646,11 +646,11 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
 
           <div className="border-t border-gray-100 pt-4 mb-4">
-            <div className="text-sm font-semibold text-gray-700 mb-2">🎯 AI 对战词库</div>
+            <div className="text-sm font-semibold text-gray-700 mb-2">🎯 对战词库配置</div>
             <div className="grid sm:grid-cols-3 gap-2">
               {([
                 ['official', '官方词库', '使用上方所选难度'],
-                ['mistakes', '我的错题本', '用待巩固错词和 AI 对战'],
+                ['mistakes', '我的错题本', '用待巩固错词和 AI 陪练'],
                 ['custom', '我的词汇本', '选一本自建/AI 词库'],
               ] as const).map(([mode, label, hint]) => (
                 <button
@@ -722,16 +722,11 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <div className="flex flex-col sm:flex-row gap-3">
             <button
-              onClick={() => startAiBattle()}
-              disabled={aiSourceMode === 'custom' && aiBookId === null}
-              className={`flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all duration-200 ${
-                !(aiSourceMode === 'custom' && aiBookId === null)
-                  ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 transform hover:scale-102 shadow-lg'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              }`}
+              onClick={() => onNavigate('ranked')}
+              className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 transform hover:scale-102 shadow-lg"
             >
               <Swords size={22} />
-              <span>开始 AI 对战</span>
+              <span>开始排位赛</span>
             </button>
             <button
               onClick={() => onNavigate('ai-challenge')}
@@ -761,7 +756,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 </div>
                 {matchStatus.ai_fallback_ready && (
                   <div className="mt-2 text-xs text-orange-600">
-                    等满 30 秒还没匹配到人，可以改用 AI 对战（推荐 Lv.{matchStatus.suggested_ai_level ?? aiLevel}）陪练。
+                    等满 30 秒还没匹配到人，可以改用本地 AI 陪练（规则引擎，推荐 Lv.{matchStatus.suggested_ai_level ?? aiLevel}）。
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2 mt-3">
@@ -781,7 +776,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                       }}
                       className="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm hover:bg-orange-600"
                     >
-                      改为 AI 对战（Lv.{matchStatus.suggested_ai_level ?? aiLevel}）
+                      改用 AI 陪练（Lv.{matchStatus.suggested_ai_level ?? aiLevel}）
                     </button>
                   )}
                 </div>
@@ -1161,7 +1156,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="space-y-3 text-gray-600">
             <div className="flex items-start gap-3">
               <Zap className="text-primary-500 mt-1 flex-shrink-0" size={20} />
-              <p>AI 对战每局 10 题，每题 13 秒；答对得 10 分 + 剩余秒数加成，先比准确率再比手速</p>
+              <p>排位赛先匹配真人玩家；30 秒未匹配到真人时由本地 AI 陪练（规则引擎）接替，每局 10 题，每题 13 秒；答对得 10 分 + 剩余秒数加成，先比准确率再比手速</p>
             </div>
             <div className="flex items-start gap-3">
               <Star className="text-yellow-500 mt-1 flex-shrink-0" size={20} />

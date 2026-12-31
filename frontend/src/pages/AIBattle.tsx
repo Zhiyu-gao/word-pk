@@ -64,10 +64,10 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
       if (response.success) {
         applyBattle(response.data);
       } else {
-        setError('创建 AI 对战失败');
+        setError('创建 AI 陪练失败');
       }
     } catch (err) {
-      setError(getErrorResponseData(err).detail || '进入 AI 对战失败，请确认已登录且后端已启动');
+      setError(getErrorResponseData(err).detail || '进入 AI 陪练失败，请确认已登录且后端已启动');
     } finally {
       setLoading(false);
       setRestarting(false);
@@ -87,7 +87,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
           await launch(parsed);
           return;
         } catch (err) {
-          console.error('解析 AI 对战配置失败', err);
+          console.error('解析 AI 陪练配置失败', err);
         }
       }
       // 没有新配置时，优先恢复上次未打完的对局；没有进行中的对局则直接按默认难度开一局
@@ -106,7 +106,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
           return;
         }
       } catch (err) {
-        console.error('恢复 AI 对战失败，按默认配置新开一局', err);
+        console.error('恢复 AI 陪练失败，按默认配置新开一局', err);
       }
       setConfig(defaultConfig);
       await launch(defaultConfig);
@@ -215,7 +215,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
             </button>
             <div className="flex items-center gap-2 text-white font-semibold">
               <Bot size={24} />
-              <span>AI 对战</span>
+              <span>AI 陪练</span>
             </div>
           </div>
 
@@ -300,7 +300,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
           </button>
           <div className="flex items-center gap-2 text-white font-semibold">
             <Bot size={24} />
-            <span>AI 对战 · {battle.ai.name}</span>
+            <span>AI 陪练 · {battle.ai.name}</span>
           </div>
         </div>
 

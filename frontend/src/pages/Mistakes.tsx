@@ -312,7 +312,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
             <div className="mt-4 p-4 rounded-xl bg-orange-50/70 border border-orange-100 space-y-3">
               <div className="text-sm font-semibold text-gray-800">✨ AI 根据错题生成强化词库</div>
               <p className="text-xs text-gray-600">
-                先分析你的错题难度分布（本地 Qwen3.5-4B），再把「原错题 + 同难度/形近同根强化词」组成一个新词库，保存到「我的词汇本」，可以直接拿去和好友 PK 或 AI 对战。
+                先分析你的错题难度分布（本地 Qwen3.5-4B），再把「原错题 + 同难度/形近同根强化词」组成一个新词库，保存到「我的词汇本」，可以直接拿去和好友 PK、排位赛或 AI 陪练。
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -361,7 +361,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
                     onClick={() => onNavigate('home')}
                     className="w-full py-2.5 rounded-lg bg-primary-500 text-white font-semibold flex items-center justify-center gap-2"
                   >
-                    去好友对战 / AI 对战用它 <ArrowRight size={16} />
+                    去好友对战 / 排位赛用它 <ArrowRight size={16} />
                   </button>
                   <div className="text-xs text-gray-500 mt-2">
                     用法：回首页 → 好友列表点「好友对战」，词库来源选「我的错题本」或「我的词汇本」并勾选这本 AI 词库即可。
@@ -404,7 +404,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
                 {statusFilter === 'mastered' ? '还没有已掌握的错词' : '错题本还是空的'}
               </p>
               <p className="text-sm text-gray-400">
-                在 AI 对战、单词闯关、好友对战、单人练习里答错的词会自动出现在这里，也可以点上面的「记一道错题」手动添加
+                在排位赛、AI 陪练、单词闯关、好友对战、单人练习里答错的词会自动出现在这里，也可以点上面的「记一道错题」手动添加
               </p>
             </div>
           ) : (
