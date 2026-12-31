@@ -9,8 +9,24 @@ interface RankedProps {
   onNavigate: (page: string) => void;
 }
 
+const TIER_LEVEL: Record<string, number> = {
+  bronze: 1,
+  silver: 2,
+  gold: 3,
+  platinum: 4,
+  diamond: 5,
+};
+
+const TIER_LADDER = [
+  { key: 'bronze', name: '青铜', range: '1100 分以下', color: 'bg-amber-700' },
+  { key: 'silver', name: '白银', range: '1100 - 1220 分', color: 'bg-slate-400' },
+  { key: 'gold', name: '黄金', range: '1220 - 1360 分', color: 'bg-yellow-500' },
+  { key: 'platinum', name: '铂金', range: '1360 - 1500 分', color: 'bg-cyan-500' },
+  { key: 'diamond', name: '钻石', range: '1500 分以上', color: 'bg-indigo-500' },
+];
+
 const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
-  const { user, selectedLevel, setNotification } = useGame();
+  const { user, setNotification } = useGame();
   const [profile, setProfile] = useState<MatchProfile | null>(null);
   const [status, setStatus] = useState<MatchStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +34,6 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
   const [error, setError] = useState('');
   const pollRef = useRef<number | null>(null);
   const leavingRef = useRef(false);
-  const level = selectedLevel ?? 1;
 
   const stopPolling = useCallback(() => {
     if (pollRef.current !== null) {
@@ -27,7 +42,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
     }
   }, []);
 
-  const startMatching = useCallback(async () => {
+  const startMatching = useCallback(async (matchLevel: number) => {
     if (!user) {
       onNavigate('login');
       return;
@@ -37,7 +52,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
     try {
       const response = await matchApi.queue({
         source_mode: 'official',
-        official_levels: [level],
+        official_levels: [matchLevel],
         book_ids: [],
       });
       if (response.success) {
@@ -56,7 +71,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
     } finally {
       setStarting(false);
     }
-  }, [level, onNavigate, setNotification, user]);
+  }, [onNavigate, setNotification, user]);
 
   useEffect(() => {
     if (!user) {
@@ -64,15 +79,20 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
       return;
     }
     let cancelled = false;
+    let matchLevel = 1;
     const boot = async () => {
       try {
         const response = await matchApi.profile();
-        if (!cancelled && response.success) setProfile(response.data);
+        if (cancelled) return;
+        if (response.success) {
+          setProfile(response.data);
+          matchLevel = TIER_LEVEL[response.data.tier.key] ?? 1;
+        }
       } catch {
-        // 资料加载失败不影响进入匹配
+        // 资料加载失败时按青铜难度进入匹配
       }
       if (cancelled) return;
-      await startMatching();
+      await startMatching(matchLevel);
       if (!cancelled) setLoading(false);
     };
     void boot();
@@ -86,6 +106,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
   }, [onNavigate, startMatching, stopPolling, user]);
 
   const isSearching = status?.status === 'searching';
+  const tierLevel = profile ? (TIER_LEVEL[profile.tier.key] ?? 1) : 1;
 
   useEffect(() => {
     if (!isSearching) return;
@@ -107,11 +128,11 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
           leavingRef.current = true;
           stopPolling();
           await matchApi.cancel().catch(() => {});
-          const aiLevel = next.suggested_ai_level ?? 1;
+          const aiLevel = next.suggested_ai_level ?? tierLevel;
           sessionStorage.setItem('aiBattleConfig', JSON.stringify({
             ai_level: aiLevel,
             source_mode: 'official',
-            official_levels: [level],
+            official_levels: [tierLevel],
             book_ids: [],
           }));
           onNavigate('ai-battle');
@@ -125,12 +146,12 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
     void tick();
     pollRef.current = window.setInterval(() => {
       void tick();
-    }, 1500);
+    }, 1000);
     return () => {
       alive = false;
       stopPolling();
     };
-  }, [isSearching, level, onNavigate, setNotification, stopPolling]);
+  }, [isSearching, onNavigate, setNotification, stopPolling, tierLevel]);
 
   const handleCancel = async () => {
     stopPolling();
@@ -144,7 +165,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
 
   const handleRematch = () => {
     leavingRef.current = false;
-    void startMatching();
+    void startMatching(tierLevel);
   };
 
   const elapsed = status?.elapsed_seconds ?? 0;
@@ -155,33 +176,42 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏆 排位赛</h1>
-          <p className="text-white/80">
-            按 Elo 分匹配实力相近的真人玩家
-          </p>
+          <p className="text-white/80">按段位与 Elo 分匹配实力相近的真人玩家，段位同时决定出题词库与 AI 强度</p>
         </div>
 
-        {profile && (
-          <div className="card mb-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-sm text-gray-500">当前段位</div>
-                <div className="text-2xl font-bold text-gray-800">{profile.tier.name}</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-primary-600">{profile.rating}</div>
-                <div className="text-xs text-gray-500">Elo 分</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-gray-800">{profile.games}</div>
-                <div className="text-xs text-gray-500">已赛场次</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{Math.round((profile.win_rate || 0) * 100)}%</div>
-                <div className="text-xs text-gray-500">胜率</div>
-              </div>
-            </div>
+        <div className="card mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-lg font-bold text-gray-800">🏅 段位阶梯</h2>
+            {profile && (
+              <span className="text-sm text-gray-500">
+                当前：{profile.tier.name} · {profile.rating} 分 · {profile.games} 场 · 胜率 {Math.round((profile.win_rate || 0) * 100)}%
+              </span>
+            )}
           </div>
-        )}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            {TIER_LADDER.map((tier) => {
+              const active = profile?.tier.key === tier.key;
+              const level = TIER_LEVEL[tier.key] ?? 1;
+              return (
+                <div
+                  key={tier.key}
+                  className={`rounded-xl p-3 border text-center ${
+                    active
+                      ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
+                      : 'border-gray-200 bg-gray-50 text-gray-600'
+                  }`}
+                >
+                  <div className={`mx-auto mb-1.5 w-8 h-8 rounded-full ${tier.color} text-white flex items-center justify-center text-sm font-bold`}>
+                    {tier.name[0]}
+                  </div>
+                  <div className="font-bold">{tier.name}{active ? ' · 当前' : ''}</div>
+                  <div className="text-[11px] opacity-75 mt-0.5">{tier.range}</div>
+                  <div className="text-[11px] opacity-60 mt-0.5">词库 Lv.{level} · AI Lv.{level}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="card">
           {loading && !status ? (

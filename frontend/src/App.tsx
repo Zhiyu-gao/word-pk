@@ -11,6 +11,7 @@ import AdminUsers from './pages/AdminUsers';
 import DuelBattle from './pages/DuelBattle';
 import AIBattle from './pages/AIBattle';
 import Ranked from './pages/Ranked';
+import ChallengeAI from './pages/ChallengeAI';
 import AIChallenge from './pages/AIChallenge';
 import Mistakes from './pages/Mistakes';
 import VocabBooks from './pages/VocabBooks';
@@ -18,7 +19,7 @@ import Rewards from './pages/Rewards';
 import MessageBoard from './pages/MessageBoard';
 import { CheckCircle } from 'lucide-react';
 
-type PageType = 'home' | 'battle' | 'duel-battle' | 'ai-battle' | 'ai-challenge' | 'ranked' | 'mistakes' | 'study' | 'vocab-books' | 'rewards' | 'message-board' | 'ranking' | 'login' | 'profile' | 'admin-users';
+type PageType = 'home' | 'battle' | 'duel-battle' | 'ai-battle' | 'ai-challenge' | 'ranked' | 'challenge-ai' | 'mistakes' | 'study' | 'vocab-books' | 'rewards' | 'message-board' | 'ranking' | 'login' | 'profile' | 'admin-users';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
@@ -102,6 +103,8 @@ function AppContent() {
         return <AIChallenge onNavigate={handleNavigate} />;
       case 'ranked':
         return <Ranked onNavigate={handleNavigate} />;
+      case 'challenge-ai':
+        return <ChallengeAI onNavigate={handleNavigate} />;
       case 'mistakes':
         return <Mistakes onNavigate={handleNavigate} />;
       case 'study':

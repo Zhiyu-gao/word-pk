@@ -15,8 +15,8 @@
   在窗口范围内的对手里取代价最小者，直接创建一场 ACCEPTED 状态的对战并生成 10 道题，
   通过 WebSocket 给双方推 match_found；客户端也可以轮询 /api/match/status。
   除了入队时尝试配对，每次 /api/match/status 轮询也会让队列中已经满足窗口条件的玩家自动配对；
-  等满 30 秒还没匹配到人时，status 返回 ai_fallback_ready=true 和按当前分推荐的 AI 等级，
-  前端可以直接转入本地 AI 陪练（规则引擎），避免无限空等。
+  等满 5 秒还没匹配到人时，status 返回 ai_fallback_ready=true 和按当前分推荐的 AI 等级，
+  前端会静默转入本地 AI 陪练（规则引擎），避免无限空等。
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ QUEUE_MAX_WINDOW = 400.0    # 窗口上限 400 分
 SOURCE_MISMATCH_PENALTY = 40.0
 WAIT_PRIORITY_BONUS = 0.2   # 等待越久越优先被选中（每分钟最多减 60*0.2=12 代价分）
 WAIT_PRIORITY_CAP = 60.0
-AI_FALLBACK_SECONDS = 30.0
+AI_FALLBACK_SECONDS = 5.0
 QUEUE_STALE_SECONDS = 300.0
 RECENT_MATCH_TTL_SECONDS = 120.0
 DUEL_TIME_LIMIT = 13

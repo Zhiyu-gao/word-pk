@@ -9,6 +9,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dotenv import load_dotenv
+
 from src import models  # noqa: F401  确保所有表已注册
 from src.database import Base, SessionLocal, engine
 from src.models.user import RoleEnum, User

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, Bot, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { friendApi, duelApi, vocabBookApi, aiApi, matchApi } from '../services/api';
-import type { AILevelInfo, ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
+import { friendApi, duelApi, vocabBookApi } from '../services/api';
+import type { ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
 import { getErrorResponseData } from '../services/errors';
 
 interface HomeProps {
@@ -65,9 +65,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const [showSearch, setShowSearch] = useState(false);
   const [pendingDuels, setPendingDuels] = useState<PendingDuel[]>([]);
   const [pendingChallenge, setPendingChallenge] = useState<PendingChallenge | null>(null);
-  const [matchProfile, setMatchProfile] = useState<{ rating: number; tier: { name: string }; games: number; wins: number; win_rate: number } | null>(null);
-  const [matchStatus, setMatchStatus] = useState<{ status: string; elapsed_seconds?: number; window?: number; queue_size?: number; ai_fallback_ready?: boolean; suggested_ai_level?: number } | null>(null);
-  const [matchBusy, setMatchBusy] = useState(false);
   const [vocabBooks, setVocabBooks] = useState<VocabBook[]>([]);
   const [challengeTarget, setChallengeTarget] = useState<Friend | null>(null);
   const [challengeSettings, setChallengeSettings] = useState<ChallengeSettings>({
@@ -75,35 +72,9 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     official_levels: [1],
     book_ids: [],
   });
-  const [aiLevels, setAiLevels] = useState<AILevelInfo[]>([
-    { level: 1, name: '青铜陪练', title: '见习词灵', desc: '刚学会背单词的小词灵，会慢半拍，偶尔看走眼', think_seconds: 6.5, slip_rate: 0.35 },
-    { level: 2, name: '白银学徒', title: '学徒词灵', desc: '认真预习过的学徒，速度一般，偶尔失误', think_seconds: 5, slip_rate: 0.25 },
-    { level: 3, name: '黄金词灵', title: '黄金词灵', desc: '词汇扎实的对手，反应较快，失误很少', think_seconds: 3.6, slip_rate: 0.12 },
-    { level: 4, name: '铂金考官', title: '铂金考官', desc: '出题老师级别的考官，又快又准', think_seconds: 2.3, slip_rate: 0.05 },
-    { level: 5, name: '钻石词魔', title: '钻石词魔', desc: '几乎秒答的最终 Boss，想赢只能比他更快更准', think_seconds: 1, slip_rate: 0 },
-  ]);
-  const [aiLevel, setAiLevel] = useState(1);
-  const [aiSourceMode, setAiSourceMode] = useState<'official' | 'mistakes' | 'custom'>('official');
-  const [aiBookId, setAiBookId] = useState<number | null>(null);
-  const [aiOnline, setAiOnline] = useState<boolean | null>(null);
-  const [aiModelName, setAiModelName] = useState('Qwen3.5-4B');
   const pendingChallengeDuelId = pendingChallenge?.duelId;
   const pendingChallengeStatus = pendingChallenge?.status;
   const pendingChallengeSecondsLeft = pendingChallenge?.secondsLeft;
-
-  useEffect(() => {
-    aiApi.status()
-      .then((response) => {
-        if (response.success) {
-          setAiOnline(response.data.online);
-          setAiModelName(response.data.model.split('/').pop() || 'Qwen3.5-4B');
-          if (response.data.levels?.length) {
-            setAiLevels(response.data.levels);
-          }
-        }
-      })
-      .catch(() => setAiOnline(null));
-  }, []);
 
   useEffect(() => {
     if (user) {
@@ -111,12 +82,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       fetchPendingRequests();
       fetchPendingDuels();
       fetchVocabBooks();
-      matchApi.profile().then((response) => {
-        if (response.success) setMatchProfile(response.data);
-      }).catch(() => {});
     } else {
-      setMatchProfile(null);
-      setMatchStatus(null);
       setFriends([]);
       setPendingRequests([]);
       setPendingDuels([]);
@@ -190,16 +156,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         });
       }
 
-      if (message.type === 'match_found' && message.data?.duel_id) {
-        const matchDuelId = String(message.data.duel_id);
-        if (sessionStorage.getItem('activeDuelId') !== matchDuelId) {
-          sessionStorage.setItem('activeDuelId', matchDuelId);
-          setMatchStatus(null);
-          setNotification('匹配成功，对战即将开始');
-          onNavigate('duel-battle');
-        }
-      }
-
       if (message.type === 'online_status_changed') {
         const changedUserId = message.data.user_id;
         const isOnline = Boolean(message.data.is_online);
@@ -217,40 +173,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     window.addEventListener('wordpk-ws', handleWsMessage);
     return () => window.removeEventListener('wordpk-ws', handleWsMessage);
   }, [onNavigate, setNotification]);
-
-  const enterMatchedDuel = useCallback((duelId: number, opponentName?: string) => {
-    if (sessionStorage.getItem('activeDuelId') === String(duelId)) return;
-    sessionStorage.setItem('activeDuelId', String(duelId));
-    setMatchStatus(null);
-    setNotification(opponentName ? `匹配成功！对手：${opponentName}` : '匹配成功，对战即将开始');
-    onNavigate('duel-battle');
-  }, [onNavigate, setNotification]);
-
-  useEffect(() => {
-    if (matchStatus?.status !== 'searching') return;
-    let stopped = false;
-    const timer = window.setInterval(async () => {
-      try {
-        const response = await matchApi.status();
-        if (stopped) return;
-        if (response.success) {
-          if (response.data.status === 'matched' && response.data.duel_id) {
-            enterMatchedDuel(response.data.duel_id, response.data.opponent?.nickname);
-          } else if (response.data.status === 'searching') {
-            setMatchStatus(response.data);
-          } else {
-            setMatchStatus(null);
-          }
-        }
-      } catch {
-        // 网络抖动时继续下一轮轮询
-      }
-    }, 1500);
-    return () => {
-      stopped = true;
-      window.clearInterval(timer);
-    };
-  }, [matchStatus?.status, enterMatchedDuel]);
 
   useEffect(() => {
     if (pendingChallengeStatus !== 'pending' || pendingChallengeSecondsLeft === undefined || pendingChallengeSecondsLeft > 0 || pendingChallengeDuelId === undefined) return;
@@ -502,67 +424,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     }
   };
 
-  const startAiBattle = (levelOverride?: number) => {
-    if (!user) {
-      setNotification('请先登录后再挑战 AI');
-      onNavigate('login');
-      return;
-    }
-    const level = levelOverride ?? aiLevel;
-    const config = aiSourceMode === 'mistakes'
-      ? { ai_level: level, source_mode: 'mistakes', official_levels: [], book_ids: [] }
-      : aiSourceMode === 'custom'
-        ? { ai_level: level, source_mode: 'custom', official_levels: [], book_ids: [aiBookId] }
-        : { ai_level: level, source_mode: 'official', official_levels: [selectedLevel || 1], book_ids: [] };
-    sessionStorage.setItem('aiBattleConfig', JSON.stringify(config));
-    onNavigate('ai-battle');
-  };
-
-  const handleStartMatch = async () => {
-    if (!user) {
-      setNotification('请先登录后再匹配');
-      onNavigate('login');
-      return;
-    }
-    if (aiSourceMode === 'custom' && !aiBookId) {
-      setNotification('请先选择词汇本');
-      return;
-    }
-    setMatchBusy(true);
-    try {
-      const response = await matchApi.queue({
-        source_mode: aiSourceMode,
-        official_levels: aiSourceMode === 'official' ? [selectedLevel || 1] : [],
-        book_ids: aiSourceMode === 'custom' && aiBookId ? [aiBookId] : [],
-      });
-      if (response.success) {
-        if (response.data.status === 'matched' && response.data.duel_id) {
-          enterMatchedDuel(response.data.duel_id, response.data.opponent?.nickname);
-        } else {
-          setMatchStatus(response.data);
-        }
-      }
-    } catch (error) {
-      setNotification(getErrorResponseData(error).detail || '进入匹配失败');
-    } finally {
-      setMatchBusy(false);
-    }
-  };
-
-  const handleCancelMatch = async () => {
-    try {
-      await matchApi.cancel();
-      if (user) {
-        matchApi.profile().then((response) => {
-          if (response.success) setMatchProfile(response.data);
-        }).catch(() => {});
-      }
-    } catch {
-      // 忽略取消失败
-    }
-    setMatchStatus(null);
-  };
-
   const levels = [
     { id: 1, name: '简单', color: 'bg-green-500', desc: 'CET4基础词汇' },
     { id: 2, name: '普通', color: 'bg-blue-500', desc: 'CET4核心词汇' },
@@ -617,14 +478,9 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         )}
 
         <div className="card mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="mb-4">
             <h2 className="text-xl font-bold text-gray-800">🎯 选择词库难度</h2>
-            <span className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full ${
-              aiOnline ? 'bg-green-50 text-green-600' : aiOnline === false ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-500'
-            }`}>
-              <span className={`w-2 h-2 rounded-full ${aiOnline ? 'bg-green-500' : aiOnline === false ? 'bg-orange-500' : 'bg-gray-400'}`} />
-              本地 AI：{aiOnline ? `${aiModelName} 在线` : aiOnline === false ? '离线（规则兜底）' : '检测中...'}
-            </span>
+            <p className="text-xs text-gray-500 mt-1">用于好友挑战和单人练习；排位赛与挑战 AI 的难度在各自页面单独选择。</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
             {levels.map((level) => (
@@ -645,81 +501,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             ))}
           </div>
 
-          <div className="border-t border-gray-100 pt-4 mb-4">
-            <div className="text-sm font-semibold text-gray-700 mb-2">🎯 对战词库配置</div>
-            <div className="grid sm:grid-cols-3 gap-2">
-              {([
-                ['official', '官方词库', '使用上方所选难度'],
-                ['mistakes', '我的错题本', '用待巩固错词和 AI 陪练'],
-                ['custom', '我的词汇本', '选一本自建/AI 词库'],
-              ] as const).map(([mode, label, hint]) => (
-                <button
-                  key={mode}
-                  onClick={() => setAiSourceMode(mode)}
-                  className={`px-3 py-2.5 rounded-lg border text-sm text-left transition-colors ${
-                    aiSourceMode === mode
-                      ? 'border-primary-500 bg-primary-50 text-primary-700'
-                      : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="font-semibold">{label}</div>
-                  <div className="text-xs opacity-75">{hint}</div>
-                </button>
-              ))}
-            </div>
-            {aiSourceMode === 'custom' && (
-              <div className="mt-2">
-                {vocabBooks.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {vocabBooks.map((book) => (
-                      <button
-                        key={book.id}
-                        onClick={() => setAiBookId(book.id)}
-                        className={`px-3 py-2 rounded-lg border text-sm transition-colors ${
-                          aiBookId === book.id
-                            ? 'border-primary-500 bg-primary-50 text-primary-700'
-                            : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                        }`}
-                      >
-                        {book.kind === 'ai_generated' ? '✨ ' : ''}{book.name} ({book.word_count})
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-sm text-gray-500">还没有词汇本，可以先到「错题本」页生成 AI 强化词库，或到「词汇本」页面创建。</div>
-                )}
-              </div>
-            )}
-            {aiSourceMode === 'mistakes' && (
-              <div className="mt-2 text-xs text-gray-500">将用错题本里「待巩固」的词出题（最多 10 题，不足按实际数量开局），答错的词也会自动收录。</div>
-            )}
-          </div>
-
-          <div className="border-t border-gray-100 pt-4 mb-4">
-            <div className="mb-2">
-              <div className="text-sm font-semibold text-gray-700">🤖 AI 对手强度</div>
-              <div className="text-xs text-gray-500 mt-1">
-                当前：{aiLevels.find(item => item.level === aiLevel)?.title} —— {aiLevels.find(item => item.level === aiLevel)?.desc}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-              {aiLevels.map((item) => (
-                <button
-                  key={item.level}
-                  onClick={() => setAiLevel(item.level)}
-                  className={`px-3 py-2.5 rounded-lg border text-sm text-left transition-colors ${
-                    aiLevel === item.level
-                      ? 'border-primary-500 bg-primary-50 text-primary-700'
-                      : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="font-semibold">Lv.{item.level} {item.name}</div>
-                  <div className="text-xs opacity-75">{item.title}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={() => onNavigate('ranked')}
@@ -729,6 +510,13 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <span>开始排位赛</span>
             </button>
             <button
+              onClick={() => onNavigate('challenge-ai')}
+              className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:opacity-95 transition-all duration-200 shadow-lg"
+            >
+              <Bot size={22} />
+              <span>挑战 AI</span>
+            </button>
+            <button
               onClick={() => onNavigate('ai-challenge')}
               className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-95 transition-all duration-200 shadow-lg"
             >
@@ -736,72 +524,6 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <span>单词闯关</span>
             </button>
           </div>
-          <div className="mt-5 pt-4 border-t border-gray-100">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="text-sm font-semibold text-gray-700">🏆 天梯随机匹配（Elo 积分）</div>
-              {matchProfile && (
-                <div className="text-xs text-gray-500">
-                  当前：{matchProfile.rating} 分 · {matchProfile.tier.name} · {matchProfile.games} 场 / 胜率 {Math.round((matchProfile.win_rate || 0) * 100)}%
-                </div>
-              )}
-            </div>
-            {matchStatus?.status === 'searching' ? (
-              <div className="rounded-xl bg-primary-50 border border-primary-100 p-4">
-                <div className="flex items-center gap-2 text-primary-700 font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
-                  正在匹配实力相近的对手…
-                </div>
-                <div className="text-xs text-gray-600 mt-2">
-                  已等待 {matchStatus.elapsed_seconds ?? 0} 秒 · 当前可接受分差 ±{matchStatus.window ?? 100} 分 · 队列中 {matchStatus.queue_size ?? 1} 人
-                </div>
-                {matchStatus.ai_fallback_ready && (
-                  <div className="mt-2 text-xs text-orange-600">
-                    如果暂时没有匹配到合适的人，可以改用本地 AI 陪练（规则引擎，推荐 Lv.{matchStatus.suggested_ai_level ?? aiLevel}）。
-                  </div>
-                )}
-                <div className="flex flex-wrap gap-2 mt-3">
-                  <button
-                    onClick={handleCancelMatch}
-                    className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-gray-600 text-sm hover:bg-gray-50"
-                  >
-                    取消匹配
-                  </button>
-                  {matchStatus.ai_fallback_ready && (
-                    <button
-                      onClick={() => {
-                        const suggestedLevel = matchStatus.suggested_ai_level ?? aiLevel;
-                        handleCancelMatch();
-                        setAiLevel(suggestedLevel);
-                        startAiBattle(suggestedLevel);
-                      }}
-                      className="px-4 py-2 rounded-lg bg-orange-500 text-white text-sm hover:bg-orange-600"
-                    >
-                      改用 AI 陪练（Lv.{matchStatus.suggested_ai_level ?? aiLevel}）
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-                <button
-                  onClick={handleStartMatch}
-                  disabled={matchBusy || (aiSourceMode === 'official' && selectedLevel === null) || (aiSourceMode === 'custom' && aiBookId === null)}
-                  className={`px-5 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-200 ${
-                    !matchBusy && !((aiSourceMode === 'official' && selectedLevel === null) || (aiSourceMode === 'custom' && aiBookId === null))
-                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:opacity-95 shadow-lg'
-                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  }`}
-                >
-                  <Swords size={20} />
-                  <span>{matchBusy ? '正在进入队列…' : '开始天梯匹配'}</span>
-                </button>
-                <div className="text-xs text-gray-500 flex-1">
-                  使用上方的词库来源与难度，系统按 Elo 分差从 ±100 起步随等待时间自动扩大窗口，匹配成功后直接进入对战并结算天梯分。
-                </div>
-              </div>
-            )}
-          </div>
-
           <div className="mt-3 text-center">
             <button
               onClick={startGame}
