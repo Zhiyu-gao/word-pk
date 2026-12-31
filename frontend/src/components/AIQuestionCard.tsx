@@ -102,9 +102,15 @@ const AIQuestionCard: React.FC<AIQuestionCardProps> = ({
                 <div className="mt-1 opacity-90">
                   🤖 {aiLabel}：选了「{result.ai.answer}」，
                   {result.ai.correct
-                    ? `答对 +${result.ai.score} 分（剩余 ${result.ai.time_left}s，用时 ${((result.ai.latency_ms || 0) / 1000).toFixed(2)}s）`
-                    : `答错了（用时 ${((result.ai.latency_ms || 0) / 1000).toFixed(2)}s）`}
-                  {result.ai.source === 'fallback' ? ' · 模型离线，规则兜底' : ''}
+                    ? `答对 +${result.ai.score} 分（剩余 ${result.ai.time_left}s${result.ai.source === 'rule' ? '' : `，用时 ${((result.ai.latency_ms || 0) / 1000).toFixed(2)}s`}）`
+                    : result.ai.source === 'rule'
+                      ? '答错了'
+                      : `答错了（用时 ${((result.ai.latency_ms || 0) / 1000).toFixed(2)}s）`}
+                  {result.ai.source === 'rule'
+                    ? ' · 规则引擎判定'
+                    : result.ai.source === 'fallback'
+                      ? ' · 模型离线，规则兜底'
+                      : ''}
                 </div>
                 {result.example && (
                   <div className="mt-1.5 text-gray-500">例句：{result.example}</div>

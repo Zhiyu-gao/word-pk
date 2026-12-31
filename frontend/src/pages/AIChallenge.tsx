@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle, Clock, Lock, RefreshCw, Star, Swords, Trophy, XCircle } from 'lucide-react';
 import { aiApi } from '../services/api';
 import { useGame } from '../context/GameContext';
-import type { AIStage, AIStageAnswerResult, AIStageRun, AIStatus } from '../types';
+import type { AIStage, AIStageAnswerResult, AIStageRun } from '../types';
 import AIQuestionCard from '../components/AIQuestionCard';
 import { getErrorResponseData } from '../services/errors';
 
@@ -33,7 +33,6 @@ const Stars: React.FC<{ count: number; size?: number }> = ({ count, size = 18 })
 const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
   const { user } = useGame();
   const [stages, setStages] = useState<AIStage[]>([]);
-  const [aiInfo, setAiInfo] = useState<AIStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [startingId, setStartingId] = useState<number | null>(null);
@@ -54,7 +53,6 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       const response = await aiApi.stages();
       if (response.success) {
         setStages(response.data.stages);
-        setAiInfo(response.data.ai);
       }
     } catch (err) {
       setError(getErrorResponseData(err).detail || '加载闯关地图失败，请确认已登录');
@@ -387,7 +385,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏰 AI 闯关</h1>
-          <p className="text-white/80">10 关进阶挑战，每一关都有 Qwen3.5-0.8B 化身守关 Boss 等你击败</p>
+          <p className="text-white/80">10 关进阶挑战，每一关都有规则守关 Boss 按等级难度等你击败</p>
         </div>
 
         <div className="card mb-6">
@@ -403,17 +401,10 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
               </div>
             </div>
             <div className="text-right text-sm">
-              {aiInfo?.online ? (
-                <span className="inline-flex items-center gap-1.5 text-green-600">
-                  <span className="w-2 h-2 rounded-full bg-green-500" />
-                  本地模型在线：{aiInfo.model.split('/').pop()}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-orange-600">
-                  <span className="w-2 h-2 rounded-full bg-orange-500" />
-                  模型离线，Boss 由规则引擎代打
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1.5 text-indigo-600">
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                规则引擎守关 · 不依赖大模型
+              </span>
               <div className="text-xs text-gray-400 mt-1">星级：1★ 通关 · 2★ 击败 Boss · 3★ 全对通关</div>
             </div>
           </div>

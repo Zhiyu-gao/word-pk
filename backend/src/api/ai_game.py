@@ -25,7 +25,9 @@ from ..services.ai_game_service import (
     ai_level_info,
     all_ai_levels,
     apply_ai_turn,
+    apply_rule_ai_turn,
     build_options,
+    rule_ai_status,
     seed_ai_stages,
     serialize_source_settings,
 )
@@ -408,7 +410,7 @@ def list_ai_stages(user=Depends(get_current_user), db: Session = Depends(get_db)
         unlocked = stage.stage_number == 1 or previous_cleared
         result.append(serialize_stage(stage, progress, unlocked))
         previous_cleared = bool(progress and progress.cleared)
-    return {"success": True, "data": {"ai": get_ai_status(), "stages": result}}
+    return {"success": True, "data": {"ai": rule_ai_status(), "stages": result}}
 
 
 @router.post("/challenge/stages/{stage_id}/start")
@@ -483,7 +485,7 @@ def answer_ai_stage(
     round_item.user_correct = 1 if user_correct else 0
     round_item.user_score = user_score
 
-    ai_turn = apply_ai_turn(round_item.word, options, stage.ai_level, time_limit=time_limit)
+    ai_turn = apply_rule_ai_turn(round_item.word, options, stage.ai_level, time_limit=time_limit)
     round_item.ai_answer = ai_turn["answer"]
     round_item.ai_correct = 1 if ai_turn["correct"] else 0
     round_item.ai_score = ai_turn["score"]

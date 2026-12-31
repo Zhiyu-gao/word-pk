@@ -1,6 +1,7 @@
 """本地大模型调用封装（OpenAI 兼容接口）。
 
-支持 Ollama（默认 11434 端口）或 mlx_lm.server（8081 端口）等本地推理服务；
+支持 Ollama（默认 11434 端口）或本地 MLX / mlx_vlm.server（8082 端口）等推理服务；
+默认使用 Qwen3.5-4B，不再常驻 0.8B 小模型；
 所有调用都带超时与降级：模型服务未启动或超时，AI 对手会退化为规则出题，保证对局不中断。
 """
 from __future__ import annotations
@@ -13,8 +14,8 @@ import time
 import urllib.error
 import urllib.request
 
-AI_BASE_URL = os.getenv("AI_LLM_BASE_URL", "http://127.0.0.1:8081/v1").rstrip("/")
-AI_MODEL = os.getenv("AI_LLM_MODEL", "mlx-community/Qwen3.5-0.8B-4bit")
+AI_BASE_URL = os.getenv("AI_LLM_BASE_URL", "http://127.0.0.1:8082/v1").rstrip("/")
+AI_MODEL = os.getenv("AI_LLM_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit")
 AI_ENABLED = os.getenv("AI_LLM_ENABLED", "1") not in ("0", "false", "False")
 
 LETTERS = "ABCD"
@@ -42,6 +43,8 @@ def _engine_label(base_url: str) -> str:
     lowered = (base_url or "").lower()
     if ":11434" in lowered or "ollama" in lowered:
         return "Ollama (OpenAI 兼容接口)"
+    if ":8082" in lowered:
+        return "MLX (mlx_vlm.server)"
     if "mlx" in lowered or ":8081" in lowered:
         return "MLX (mlx_lm.server)"
     return "本地 OpenAI 兼容服务"
@@ -80,7 +83,9 @@ def get_ai_status(force: bool = False) -> dict:
             ids = [item.get("id", "") for item in data.get("data", [])]
             result["online"] = bool(ids) or bool(data.get("data"))
             result["models"] = ids
-            preferred = next((item for item in ids if "0.8B" in item.upper()), None)
+            preferred = next((item for item in ids if item == AI_MODEL), None)
+            if not preferred:
+                preferred = next((item for item in ids if "4B" in item.upper()), None)
             result["model"] = preferred or (ids[0] if ids else AI_MODEL)
         except Exception:
             result["online"] = False
@@ -177,7 +182,7 @@ _COMMENTS = {
 def generate_comment(who: str, result: str, user_score: int, ai_score: int, correct: int, total: int, timeout: float = 6.0) -> str:
     """赛后一句点评。
 
-    0.8B 小模型自由发挥中文容易跑偏，这里改用精选台词库，质量稳定、零延迟。
+    小模型自由发挥中文容易跑偏，这里改用精选台词库，质量稳定、零延迟。
     """
     pool = _COMMENTS.get(result, _COMMENTS["draw"])
     return random.choice(pool)

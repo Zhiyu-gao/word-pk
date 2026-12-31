@@ -86,7 +86,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const [aiSourceMode, setAiSourceMode] = useState<'official' | 'mistakes' | 'custom'>('official');
   const [aiBookId, setAiBookId] = useState<number | null>(null);
   const [aiOnline, setAiOnline] = useState<boolean | null>(null);
-  const [aiModelName, setAiModelName] = useState('Qwen3.5-0.8B');
+  const [aiModelName, setAiModelName] = useState('Qwen3.5-4B');
   const pendingChallengeDuelId = pendingChallenge?.duelId;
   const pendingChallengeStatus = pendingChallenge?.status;
   const pendingChallengeSecondsLeft = pendingChallenge?.secondsLeft;
@@ -96,7 +96,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       .then((response) => {
         if (response.success) {
           setAiOnline(response.data.online);
-          setAiModelName(response.data.model.split('/').pop() || 'Qwen3.5-0.8B');
+          setAiModelName(response.data.model.split('/').pop() || 'Qwen3.5-4B');
           if (response.data.levels?.length) {
             setAiLevels(response.data.levels);
           }

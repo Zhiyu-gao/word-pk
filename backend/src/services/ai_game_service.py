@@ -1,4 +1,9 @@
-"""AI 对战 / AI 闯关的公共逻辑：出题、AI 作答、关卡种子。"""
+"""AI 对战 / AI 闯关的公共逻辑：出题、AI 作答、关卡种子。
+
+两套玩法刻意分开：
+- AI 对战：apply_ai_turn 调用本地大模型真实作答（Qwen3.5-4B），模型不可用时才降级为规则兜底；
+- AI 闯关：apply_rule_ai_turn 纯规则引擎，不请求任何模型，按关卡等级配置（思考时间、手滑率）判分。
+"""
 from __future__ import annotations
 
 import random
@@ -26,35 +31,51 @@ AI_STAGE_DEFINITIONS = [
     (7, "托福雪原", "TOEFL 词汇，AI 手滑明显减少", "雪原考官·霜", 4, 4, 5, 4, 80),
     (8, "学术高塔", "TOEFL 学术词，考的是硬实力", "高塔考官·塔灵", 4, 4, 5, 4, 100),
     (9, "雅思深谷", "IELTS/GRE 难词，AI 几乎不失误", "深谷词魔·黯", 5, 5, 5, 4, 120),
-    (10, "词王试炼", "最终试炼，击败词王拿下满星", "词王·千问", 5, 5, 5, 4, 200),
+    (10, "词王试炼", "最终试炼，击败词王拿下满星", "词王·试炼", 5, 5, 5, 4, 200),
 ]
 
 
 def seed_ai_stages(db: Session | None = None) -> None:
-    """幂等写入 10 个关卡配置（已存在则跳过）。"""
+    """幂等写入 10 个关卡配置，并同步已有记录的关卡文案/数值（不覆盖玩家进度）。"""
     own_session = db is None
     db = db or SessionLocal()
     try:
-        existing_numbers = {number for (number,) in db.query(AIStage.stage_number).all()}
-        created = 0
+        existing = {stage.stage_number: stage for stage in db.query(AIStage).all()}
+        changed = 0
         for (number, name, description, boss_name, ai_level, word_level,
              question_count, pass_correct, reward_points) in AI_STAGE_DEFINITIONS:
-            if number in existing_numbers:
+            stage = existing.get(number)
+            if stage is None:
+                db.add(AIStage(
+                    stage_number=number,
+                    name=name,
+                    description=description,
+                    boss_name=boss_name,
+                    ai_level=ai_level,
+                    word_level=word_level,
+                    question_count=question_count,
+                    pass_correct=pass_correct,
+                    reward_points=reward_points,
+                    time_limit=TIME_LIMIT,
+                ))
+                changed += 1
                 continue
-            db.add(AIStage(
-                stage_number=number,
-                name=name,
-                description=description,
-                boss_name=boss_name,
-                ai_level=ai_level,
-                word_level=word_level,
-                question_count=question_count,
-                pass_correct=pass_correct,
-                reward_points=reward_points,
-                time_limit=TIME_LIMIT,
-            ))
-            created += 1
-        if created:
+            fields = {
+                "name": name,
+                "description": description,
+                "boss_name": boss_name,
+                "ai_level": ai_level,
+                "word_level": word_level,
+                "question_count": question_count,
+                "pass_correct": pass_correct,
+                "reward_points": reward_points,
+                "time_limit": TIME_LIMIT,
+            }
+            for key, value in fields.items():
+                if getattr(stage, key) != value:
+                    setattr(stage, key, value)
+                    changed += 1
+        if changed:
             db.commit()
     finally:
         if own_session:
@@ -128,6 +149,53 @@ def apply_ai_turn(word: Word, options: list[str], ai_level: int, time_limit: int
         "time_left": time_left,
         "latency_ms": latency_ms,
         "source": source,
+    }
+
+
+def rule_ai_status() -> dict:
+    """AI 闯关的“守关人”状态：纯规则引擎，不探测/不依赖本地大模型。"""
+    return {
+        "online": True,
+        "enabled": True,
+        "engine": "rule",
+        "base_url": "",
+        "model": "规则引擎",
+        "models": [],
+    }
+
+
+def apply_rule_ai_turn(word: Word, options: list[str], ai_level: int, time_limit: int = TIME_LIMIT) -> dict:
+    """AI 闯关专用：纯规则判定 Boss 本题作答，不调用大模型。
+
+    规则只有两条，均按关卡等级配置（AI_LEVELS）：
+    1) 正确率：以 (1 - slip_rate) 的概率选正确答案，否则从错误选项里随机选一个（“手滑”）；
+    2) 用时：固定为配置的 think_seconds，剩余时间 = time_limit - think_seconds，得分 = 答对 ? 10 + 剩余时间 : 0。
+    因为不经过模型推理，latency_ms 恒为 0，ai_source 记为 "rule"。
+    """
+    cfg = AI_LEVELS.get(ai_level) or AI_LEVELS[1]
+    if word.meaning in options:
+        correct_index = options.index(word.meaning)
+    else:
+        correct_index = 0
+    wrong_indexes = [i for i, option in enumerate(options) if option != word.meaning]
+
+    if wrong_indexes and random.random() < cfg["slip_rate"]:
+        index = random.choice(wrong_indexes)
+    else:
+        index = correct_index
+
+    ai_answer = options[index] if 0 <= index < len(options) else word.meaning
+    ai_correct = ai_answer == word.meaning
+    time_left = max(0, min(time_limit, int(round(time_limit - cfg["think_seconds"]))))
+    ai_score = (10 + time_left) if ai_correct else 0
+
+    return {
+        "answer": ai_answer,
+        "correct": ai_correct,
+        "score": ai_score,
+        "time_left": time_left,
+        "latency_ms": 0,
+        "source": "rule",
     }
 
 

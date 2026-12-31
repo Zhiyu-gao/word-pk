@@ -312,7 +312,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
             <div className="mt-4 p-4 rounded-xl bg-orange-50/70 border border-orange-100 space-y-3">
               <div className="text-sm font-semibold text-gray-800">✨ AI 根据错题生成强化词库</div>
               <p className="text-xs text-gray-600">
-                先分析你的错题难度分布（本地 Qwen3.5-0.8B），再把「原错题 + 同难度/形近同根强化词」组成一个新词库，保存到「我的词汇本」，可以直接拿去和好友 PK 或 AI 对战。
+                先分析你的错题难度分布（本地 Qwen3.5-4B），再把「原错题 + 同难度/形近同根强化词」组成一个新词库，保存到「我的词汇本」，可以直接拿去和好友 PK 或 AI 对战。
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
