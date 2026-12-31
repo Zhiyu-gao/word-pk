@@ -9,8 +9,6 @@ interface RankedProps {
   onNavigate: (page: string) => void;
 }
 
-const AI_FALLBACK_SECONDS = 30;
-
 const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
   const { user, selectedLevel, setNotification } = useGame();
   const [profile, setProfile] = useState<MatchProfile | null>(null);
@@ -105,7 +103,6 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
           onNavigate('duel-battle');
           return;
         }
-        setStatus(next);
         if (next.status === 'searching' && next.ai_fallback_ready) {
           leavingRef.current = true;
           stopPolling();
@@ -117,9 +114,10 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
             official_levels: [level],
             book_ids: [],
           }));
-          setNotification(`${AI_FALLBACK_SECONDS} 秒未匹配到真人，已切换为本地 AI 陪练（Lv.${aiLevel}）`);
           onNavigate('ai-battle');
+          return;
         }
+        setStatus(next);
       } catch {
         // 单次轮询失败不打断匹配，下一次继续
       }
@@ -150,7 +148,6 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
   };
 
   const elapsed = status?.elapsed_seconds ?? 0;
-  const remaining = Math.max(0, Math.ceil(AI_FALLBACK_SECONDS - elapsed));
   const searching = starting || loading || status?.status === 'searching';
 
   return (
@@ -159,7 +156,7 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
         <div className="text-center mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏆 排位赛</h1>
           <p className="text-white/80">
-            先按 Elo 分匹配实力相近的真人玩家；{AI_FALLBACK_SECONDS} 秒匹配不到时自动切换为本地 AI 陪练（规则引擎判定）
+            按 Elo 分匹配实力相近的真人玩家
           </p>
         </div>
 
@@ -225,12 +222,8 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
                   <div className="text-xs text-gray-500">当前队列</div>
                 </div>
               </div>
-              <div className="rounded-xl bg-orange-50 border border-orange-100 p-3 text-sm text-orange-700 mb-4">
-                <div className="font-semibold mb-1">
-                  {remaining > 0
-                    ? `若 ${remaining} 秒内仍没有匹配到真人，将自动进入本地 AI 陪练`
-                    : '30 秒内没有匹配到真人，正在切换到本地 AI 陪练…'}
-                </div>
+              <div className="rounded-xl bg-primary-50 border border-primary-100 p-3 text-sm text-primary-700 mb-4">
+                <div className="font-semibold mb-1">正在寻找实力接近、等待时间合适的对手，匹配成功后会直接进入对战。</div>
                 <div className="text-xs opacity-80">
                   匹配窗口从 ±100 分起步，每等 1 秒扩大 10 分，最高 ±400 分；等待越久越容易被优先匹配。
                 </div>

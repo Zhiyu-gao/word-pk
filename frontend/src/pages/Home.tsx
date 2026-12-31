@@ -756,7 +756,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 </div>
                 {matchStatus.ai_fallback_ready && (
                   <div className="mt-2 text-xs text-orange-600">
-                    等满 30 秒还没匹配到人，可以改用本地 AI 陪练（规则引擎，推荐 Lv.{matchStatus.suggested_ai_level ?? aiLevel}）。
+                    如果暂时没有匹配到合适的人，可以改用本地 AI 陪练（规则引擎，推荐 Lv.{matchStatus.suggested_ai_level ?? aiLevel}）。
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2 mt-3">
@@ -1156,7 +1156,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="space-y-3 text-gray-600">
             <div className="flex items-start gap-3">
               <Zap className="text-primary-500 mt-1 flex-shrink-0" size={20} />
-              <p>排位赛先匹配真人玩家；30 秒未匹配到真人时由本地 AI 陪练（规则引擎）接替，每局 10 题，每题 13 秒；答对得 10 分 + 剩余秒数加成，先比准确率再比手速</p>
+              <p>排位赛优先匹配真人玩家，找不到合适对手时会自动切换为本地 AI 陪练（规则引擎）；每局 10 题，每题 13 秒；答对得 10 分 + 剩余秒数加成，先比准确率再比手速</p>
             </div>
             <div className="flex items-start gap-3">
               <Star className="text-yellow-500 mt-1 flex-shrink-0" size={20} />
