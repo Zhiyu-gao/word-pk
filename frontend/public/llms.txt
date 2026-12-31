@@ -1,0 +1,20 @@
+# 单词大作战 · Word PK
+
+> 单词大作战（Word PK）是一款游戏化英语单词学习应用，支持限时闯关、好友实时 PK、错题本、AI 对战和个性化词库生成。
+
+## 核心事实
+- 项目名称：单词大作战 · Word PK
+- 在线地址：https://word.nrydawang.shop/
+- 源码仓库：https://github.com/Zhiyu-gao/word-pk
+- 作者：高志羽（https://nrydawang.shop/）
+- 技术/特性：英语单词限时闯关、好友实时 PK 对战、AI 单词对战、错题本与错词强化、个性化词库生成、排行榜与积分系统
+- 类型：EducationalGame
+
+## 主要功能
+- 限时单词闯关与排行榜
+- 好友实时 PK 和 AI 对战
+- 错题本与个性化词库生成
+
+## 相关链接
+- 作者作品集：https://nrydawang.shop/
+- GitHub：https://github.com/Zhiyu-gao
