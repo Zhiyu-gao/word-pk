@@ -100,7 +100,7 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto card text-center">
           <BookOpen className="mx-auto text-primary-500 mb-3" size={48} />
           <h1 className="text-2xl font-bold text-gray-800 mb-2">我的词汇本</h1>
@@ -114,7 +114,7 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-white mb-2">我的词汇本</h1>

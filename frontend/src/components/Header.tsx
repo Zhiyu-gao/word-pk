@@ -1,5 +1,22 @@
-import React from 'react';
-import { User, Trophy, Home, BookOpen, UserCircle, LogOut, Shield, Library, Gift, MessageCircle, Swords, Bot, Gauge, NotebookPen } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  User,
+  Trophy,
+  Home,
+  BookOpen,
+  UserCircle,
+  LogOut,
+  Shield,
+  Library,
+  Gift,
+  MessageCircle,
+  Swords,
+  Bot,
+  Gauge,
+  NotebookPen,
+  LayoutGrid,
+  X,
+} from 'lucide-react';
 import { useGame } from '../context/GameContext';
 
 interface HeaderProps {
@@ -9,6 +26,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
   const { user, logout } = useGame();
+  const [showMore, setShowMore] = useState(false);
 
   const navItems = [
     { id: 'home', icon: Home, label: '首页' },
@@ -24,88 +42,224 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     { id: 'ranking', icon: Trophy, label: '排行榜' },
   ];
 
-  // 检查是否是管理员
+  // 移动端底部主入口：四个高频玩法 + 全部功能
+  const mobilePrimary = navItems.slice(0, 4);
   const isAdmin = user?.role === 'admin';
+  const moreActive = showMore || !mobilePrimary.some(item => item.id === currentPage);
+
+  const handleNavigate = (page: string) => {
+    setShowMore(false);
+    onNavigate(page);
+  };
 
   return (
-    <header className="bg-white/95 backdrop-blur-sm shadow-lg sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5">
-        {/* 第一行：品牌 + 账号 */}
-        <div className="flex items-center justify-between gap-3">
-          <button
-            onClick={() => onNavigate('home')}
-            className="flex shrink-0 items-center gap-2 text-lg sm:text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors whitespace-nowrap"
-          >
-            <span className="text-2xl">🎮</span>
-            <span className="hidden sm:inline">单词大作战</span>
-          </button>
+    <>
+      {/* 桌面端：完整菜单一次铺开 */}
+      <header className="hidden md:block bg-white/95 backdrop-blur-sm shadow-lg sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              onClick={() => handleNavigate('home')}
+              className="flex shrink-0 items-center gap-2 text-lg sm:text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors whitespace-nowrap"
+            >
+              <span className="text-2xl">🎮</span>
+              <span>单词大作战</span>
+            </button>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {user ? (
-              <>
-                <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              {user ? (
+                <>
                   <button
-                    onClick={() => onNavigate('profile')}
+                    onClick={() => handleNavigate('profile')}
                     className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors whitespace-nowrap"
                   >
                     <UserCircle size={26} />
-                    <span className="hidden sm:inline max-w-24 xl:max-w-32 truncate font-medium">{user.nickname}</span>
+                    <span className="max-w-32 truncate font-medium">{user.nickname}</span>
                   </button>
-                </div>
+                  <button
+                    onClick={logout}
+                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                    title="退出登录"
+                  >
+                    <LogOut size={20} />
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => handleNavigate('login')}
+                  className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                >
+                  <User size={18} />
+                  <span className="font-medium">登录</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <nav className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleNavigate(item.id)}
+                title={item.label}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
+                  currentPage === item.id
+                    ? 'bg-primary-100 text-primary-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <item.icon size={17} className="shrink-0" />
+                <span className="font-medium">{item.label}</span>
+              </button>
+            ))}
+            {isAdmin && (
+              <button
+                onClick={() => handleNavigate('admin-users')}
+                title="用户管理"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
+                  currentPage === 'admin-users'
+                    ? 'bg-yellow-100 text-yellow-700'
+                    : 'text-yellow-600 hover:bg-yellow-50'
+                }`}
+              >
+                <Shield size={17} className="shrink-0" />
+                <span className="font-medium">用户管理</span>
+              </button>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      {/* 移动端：精简顶部栏 */}
+      <header className="md:hidden sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm">
+        <div className="h-12 px-3 flex items-center justify-between gap-2">
+          <button
+            onClick={() => handleNavigate('home')}
+            className="flex min-w-0 items-center gap-1.5 text-base font-bold text-primary-600"
+          >
+            <span className="text-xl leading-none">🎮</span>
+            <span className="truncate">单词大作战</span>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {user ? (
+              <>
+                <button
+                  onClick={() => handleNavigate('profile')}
+                  className="flex items-center gap-1 text-gray-700 text-sm max-w-28"
+                >
+                  <div className="w-7 h-7 rounded-full bg-primary-500 text-white flex items-center justify-center text-xs font-bold">
+                    {user.nickname[0]?.toUpperCase()}
+                  </div>
+                  <span className="truncate font-medium">{user.nickname}</span>
+                </button>
                 <button
                   onClick={logout}
-                  className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                  className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"
                   title="退出登录"
                 >
-                  <LogOut size={20} />
+                  <LogOut size={18} />
                 </button>
               </>
             ) : (
               <button
-                onClick={() => onNavigate('login')}
-                className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                onClick={() => handleNavigate('login')}
+                className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white text-sm font-medium rounded-lg active:scale-95 transition-transform"
               >
-                <User size={18} />
-                <span className="font-medium">登录</span>
+                <User size={15} />
+                登录
               </button>
             )}
           </div>
         </div>
+      </header>
 
-        {/* 第二行：全部菜单一次铺开，空间不够就换行，不做横向滚动 */}
-        <nav className="mt-2 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              title={item.label}
-              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[13px] sm:text-sm transition-all duration-200 whitespace-nowrap ${
-                currentPage === item.id
-                  ? 'bg-primary-100 text-primary-700'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              <item.icon size={17} className="shrink-0" />
-              <span className="font-medium">{item.label}</span>
-            </button>
-          ))}
-          {isAdmin && (
-            <button
-              onClick={() => onNavigate('admin-users')}
-              title="用户管理"
-              className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[13px] sm:text-sm transition-all duration-200 whitespace-nowrap ${
-                currentPage === 'admin-users'
-                  ? 'bg-yellow-100 text-yellow-700'
-                  : 'text-yellow-600 hover:bg-yellow-50'
-              }`}
-            >
-              <Shield size={17} className="shrink-0" />
-              <span className="font-medium">用户管理</span>
-            </button>
-          )}
-        </nav>
-      </div>
-    </header>
+      {/* 移动端：底部固定导航 */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+        <div className="grid grid-cols-5 h-[58px]">
+          {mobilePrimary.map((item) => {
+            const active = currentPage === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavigate(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 ${
+                  active ? 'text-primary-600' : 'text-gray-500 active:text-primary-500'
+                }`}
+              >
+                <item.icon size={21} strokeWidth={active ? 2.4 : 1.9} />
+                <span className={`text-[11px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            onClick={() => setShowMore(true)}
+            className={`flex flex-col items-center justify-center gap-0.5 ${
+              moreActive ? 'text-primary-600' : 'text-gray-500'
+            }`}
+          >
+            <LayoutGrid size={21} strokeWidth={moreActive ? 2.4 : 1.9} />
+            <span className={`text-[11px] ${moreActive ? 'font-bold' : 'font-medium'}`}>全部</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* 移动端：全部功能网格，一次展示不横向滑动 */}
+      {showMore && (
+        <div
+          className="md:hidden fixed inset-0 z-[60] bg-black/40 flex items-end"
+          onClick={() => setShowMore(false)}
+        >
+          <div
+            className="w-full bg-white rounded-t-2xl p-4 pb-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-base font-bold text-gray-800">全部功能</h3>
+              <button
+                onClick={() => setShowMore(false)}
+                className="p-1.5 rounded-full bg-gray-100 text-gray-500"
+                aria-label="关闭菜单"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {navItems.map((item) => {
+                const active = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavigate(item.id)}
+                    className={`flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
+                      active
+                        ? 'border-primary-300 bg-primary-50 text-primary-700'
+                        : 'border-gray-100 bg-gray-50 text-gray-700 active:bg-gray-100'
+                    }`}
+                  >
+                    <item.icon size={22} />
+                    <span className="text-xs font-medium leading-tight">{item.label}</span>
+                  </button>
+                );
+              })}
+              {isAdmin && (
+                <button
+                  onClick={() => handleNavigate('admin-users')}
+                  className={`flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center ${
+                    currentPage === 'admin-users'
+                      ? 'border-yellow-300 bg-yellow-50 text-yellow-700'
+                      : 'border-gray-100 bg-gray-50 text-yellow-600'
+                  }`}
+                >
+                  <Shield size={22} />
+                  <span className="text-xs font-medium leading-tight">用户管理</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

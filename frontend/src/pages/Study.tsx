@@ -201,7 +201,7 @@ const Study: React.FC<StudyProps> = () => {
 
   if (!currentWord) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-2xl mx-auto space-y-4">
           <div className="card">
             <div className="grid md:grid-cols-3 gap-3">
@@ -287,7 +287,7 @@ const Study: React.FC<StudyProps> = () => {
     const isSpellingComplete = spellingIndex >= words.length;
 
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-6">
             <h1 className="text-3xl font-bold text-white mb-2">拼写复习</h1>
@@ -451,7 +451,7 @@ const Study: React.FC<StudyProps> = () => {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-white mb-2">单词学习</h1>

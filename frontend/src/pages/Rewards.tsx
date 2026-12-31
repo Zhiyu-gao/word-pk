@@ -132,7 +132,7 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto">
           <div className="card text-center">
             <Gift className="mx-auto text-primary-500 mb-3" size={52} />
@@ -148,7 +148,7 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-white mb-2">兑奖中心</h1>

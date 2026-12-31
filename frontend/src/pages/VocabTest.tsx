@@ -61,7 +61,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto card text-center py-10">
           <Gauge className="mx-auto text-primary-500 mb-3" size={48} />
           <h1 className="text-2xl font-bold text-gray-800 mb-2">📊 词汇量测试</h1>
@@ -177,10 +177,10 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
 
   if (phase === 'intro') {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📊 词汇量测试</h1>
+            <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📊 词汇量测试</h1>
             <p className="text-white/85">做几道四选一词汇题，预测你在本平台词库里的词汇量，并生成匹配你当前难度的专属词库</p>
           </div>
 
@@ -257,7 +257,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
   if (phase === 'testing' && question) {
     const progress = total ? Math.min(100, Math.round((answered / total) * 100)) : 0;
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-5">
             <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">📊 词汇量测试</h1>
@@ -357,10 +357,10 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
   if (phase === 'result' && result) {
     const levels = result.breakdown;
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-6">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📊 你的词汇量报告</h1>
+            <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📊 你的词汇量报告</h1>
             <p className="text-white/80">基于 {result.total_questions} 道自适应题目的贝叶斯能力估计</p>
           </div>
 

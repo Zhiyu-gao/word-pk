@@ -12,6 +12,8 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 #root {
@@ -45,5 +47,23 @@ body {
   
   .option-btn.wrong {
     @apply bg-red-100 border-red-500 text-red-700;
+  }
+}
+
+/* 手机端紧凑排版：卡片和按钮留白收一收，避免一屏只看到半张卡片 */
+@media (max-width: 640px) {
+  .card {
+    padding: 0.875rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  }
+
+  .btn-primary {
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
   }
 }

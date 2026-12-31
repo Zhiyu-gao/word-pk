@@ -70,7 +70,7 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
     : 0;
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center gap-4 mb-6">
           <button

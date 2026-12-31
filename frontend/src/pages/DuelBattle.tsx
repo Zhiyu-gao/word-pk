@@ -225,7 +225,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
   const completed = status?.status === 'completed';
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <button

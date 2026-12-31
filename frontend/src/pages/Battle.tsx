@@ -162,7 +162,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
 
   if (gameOver) {
     return (
-      <div className="min-h-screen py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4 flex items-center justify-center">
         <div className="card text-center max-w-md w-full animate-bounce-in">
           <div className="w-24 h-24 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center mx-auto mb-6">
             <Trophy className="text-white" size={48} />
@@ -214,7 +214,7 @@ const Battle: React.FC<BattleProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <button

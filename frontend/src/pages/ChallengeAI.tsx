@@ -59,7 +59,7 @@ const ChallengeAI: React.FC<ChallengeAIProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-3xl mx-auto text-center">
           <div className="card py-10">
             <h1 className="text-2xl font-bold text-gray-800 mb-3">🤖 挑战 AI</h1>
@@ -79,10 +79,10 @@ const ChallengeAI: React.FC<ChallengeAIProps> = ({ onNavigate }) => {
   const current = DIFFICULTIES.find(item => item.level === difficulty) ?? DIFFICULTIES[0];
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🤖 挑战 AI</h1>
+          <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🤖 挑战 AI</h1>
           <p className="text-white/80">选一个难度，同时决定词库难度和 AI 强度；AI 由规则引擎判定，答题零延迟</p>
         </div>
 

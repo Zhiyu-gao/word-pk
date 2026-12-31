@@ -177,7 +177,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="card max-w-md mx-auto text-center">
           <p className="text-gray-700 mb-4">登录后即可使用个人错题本</p>
           <button onClick={() => onNavigate('login')} className="btn-primary">去登录</button>
@@ -187,10 +187,10 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📕 错题本</h1>
+          <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">📕 错题本</h1>
           <p className="text-white/80">答错自动收录，连续答对 {stats.master_streak} 次自动掌握；可生成专属词库和好友 PK</p>
         </div>
 

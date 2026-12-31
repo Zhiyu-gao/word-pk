@@ -134,12 +134,12 @@ function AppContent() {
   const showHeader = !['battle', 'duel-battle', 'ai-battle', 'login'].includes(currentPage);
 
   return (
-    <div className="min-h-screen">
+    <div className={showHeader ? 'min-h-screen pb-[66px] md:pb-0' : 'min-h-screen'}>
       {showHeader && <Header currentPage={currentPage} onNavigate={handleNavigate} />}
       {renderPage()}
       {notification && (
-        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 animate-bounce">
-          <CheckCircle size={20} />
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 z-[70] text-sm md:text-base">
+          <CheckCircle size={18} />
           {notification}
         </div>
       )}

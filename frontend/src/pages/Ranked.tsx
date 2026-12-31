@@ -172,10 +172,10 @@ const Ranked: React.FC<RankedProps> = ({ onNavigate }) => {
   const searching = starting || loading || status?.status === 'searching';
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏆 排位赛</h1>
+          <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏆 排位赛</h1>
           <p className="text-white/80">按段位与 Elo 分匹配实力相近的真人玩家，段位同时决定出题词库与 AI 强度</p>
         </div>
 

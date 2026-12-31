@@ -206,7 +206,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
         : '平局';
 
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <button onClick={() => onNavigate('home')} className="flex items-center gap-2 text-white/80 hover:text-white transition-colors">
@@ -291,7 +291,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
   if (!currentRound) return null;
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <button onClick={() => setShowExitConfirm(true)} className="flex items-center gap-2 text-white/80 hover:text-white transition-colors">

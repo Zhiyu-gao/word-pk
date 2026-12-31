@@ -162,7 +162,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
 
   if (!user) {
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="card max-w-md mx-auto text-center">
           <Trophy className="mx-auto mb-4 text-yellow-500" size={56} />
           <p className="text-gray-700 mb-4">登录后即可挑战单词闯关</p>
@@ -187,7 +187,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       const passLine = `答对 ${run.stage.pass_correct}/${run.stage.question_count} 题过关`;
 
       return (
-        <div className="min-h-screen py-8 px-4">
+        <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <button onClick={backToMap} className="flex items-center gap-2 text-white/80 hover:text-white transition-colors">
@@ -295,7 +295,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
     if (!currentRound) return null;
 
     return (
-      <div className="min-h-screen py-8 px-4">
+      <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <button onClick={() => setShowExitConfirm(true)} className="flex items-center gap-2 text-white/80 hover:text-white transition-colors">
@@ -381,10 +381,10 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
   const totalStars = stages.reduce((sum, stage) => sum + stage.progress.stars, 0);
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏰 单词闯关</h1>
+          <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏰 单词闯关</h1>
           <p className="text-white/80">10 关进阶挑战，每一关都有规则守关 Boss 按等级难度等你击败</p>
         </div>
 

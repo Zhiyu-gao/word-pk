@@ -434,184 +434,184 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const incomingDuel = pendingDuels[0];
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg">
+        <div className="text-center mb-2 md:mb-8">
+          <h1 className="hidden md:block text-5xl font-bold text-white mb-4 drop-shadow-lg">
             🎮 单词大作战
           </h1>
-          <p className="text-white/80 text-lg">
+          <p className="text-white/90 text-xs md:text-lg">
             测试你的词汇量，挑战更高分数！
           </p>
         </div>
 
         {user && (
-          <div className="card mb-6">
+          <div className="card mb-3 md:mb-6">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-xl">
+              <div className="flex items-center gap-2.5 md:gap-4">
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-base md:text-xl">
                   {user.nickname[0].toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-800">{user.nickname}</h3>
-                  <p className="text-gray-500 text-sm">欢迎回来！</p>
+                  <h3 className="font-bold text-gray-800 text-sm md:text-base">{user.nickname}</h3>
+                  <p className="text-gray-500 text-xs md:text-sm">欢迎回来！</p>
                 </div>
               </div>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-3 md:gap-6">
                 <div className="text-center">
                   <div className="flex items-center gap-1">
-                    <Star className="text-yellow-500" size={18} />
-                    <span className="font-bold text-xl text-gray-800">{score || user.total_score}</span>
+                    <Star className="text-yellow-500" size={16} />
+                    <span className="font-bold text-base md:text-xl text-gray-800">{score || user.total_score}</span>
                   </div>
-                  <span className="text-xs text-gray-500">积分</span>
+                  <span className="text-[10px] md:text-xs text-gray-500">积分</span>
                 </div>
                 <div className="text-center">
                   <div className="flex items-center gap-1">
-                    <Flame className="text-orange-500" size={18} />
-                    <span className="font-bold text-xl text-gray-800">{combo || user.streak}</span>
+                    <Flame className="text-orange-500" size={16} />
+                    <span className="font-bold text-base md:text-xl text-gray-800">{combo || user.streak}</span>
                   </div>
-                  <span className="text-xs text-gray-500">连胜</span>
+                  <span className="text-[10px] md:text-xs text-gray-500">连胜</span>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        <div className="card mb-6">
-          <div className="mb-4">
-            <h2 className="text-xl font-bold text-gray-800">🎯 选择词库难度</h2>
-            <p className="text-xs text-gray-500 mt-1">用于好友挑战和单人练习；排位赛与挑战 AI 的难度在各自页面单独选择。</p>
+        <div className="card mb-3 md:mb-6">
+          <div className="mb-2 md:mb-4">
+            <h2 className="text-base md:text-xl font-bold text-gray-800">🎯 选择词库难度</h2>
+            <p className="hidden sm:block text-xs text-gray-500 mt-1">用于好友挑战和单人练习；排位赛与挑战 AI 的难度在各自页面单独选择。</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+          <div className="grid grid-cols-5 gap-1.5 sm:gap-3 mb-3 md:mb-5">
             {levels.map((level) => (
               <button
                 key={level.id}
                 onClick={() => selectOfficialLevel(level.id)}
-                className={`p-4 rounded-xl transition-all duration-200 ${
+                className={`p-2 sm:p-4 rounded-lg sm:rounded-xl transition-all duration-200 ${
                   (selectedLevel ?? 1) === level.id
-                    ? `${level.color} text-white scale-105 shadow-lg`
+                    ? `${level.color} text-white sm:scale-105 shadow-md sm:shadow-lg`
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                 }`}
               >
-                <div className="font-bold text-lg">{level.name}</div>
-                <div className={`text-xs mt-1 ${(selectedLevel ?? 1) === level.id ? 'text-white/80' : 'text-gray-500'}`}>
+                <div className="font-bold text-xs sm:text-lg leading-tight">{level.name}</div>
+                <div className={`text-[9px] sm:text-xs mt-0.5 sm:mt-1 leading-tight ${(selectedLevel ?? 1) === level.id ? 'text-white/80' : 'text-gray-500'}`}>
                   {level.desc}
                 </div>
               </button>
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <button
               onClick={() => onNavigate('ranked')}
-              className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 transform hover:scale-102 shadow-lg"
+              className="col-span-2 py-3 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-1.5 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 md:hover:scale-[1.02] shadow-lg"
             >
-              <Swords size={22} />
+              <Swords size={19} />
               <span>开始排位赛</span>
             </button>
             <button
               onClick={() => onNavigate('challenge-ai')}
-              className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
             >
-              <Bot size={22} />
+              <Bot size={18} />
               <span>挑战 AI</span>
             </button>
             <button
               onClick={() => onNavigate('ai-challenge')}
-              className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
             >
-              <Trophy size={22} />
+              <Trophy size={18} />
               <span>单词闯关</span>
             </button>
           </div>
-          <div className="mt-3 text-center">
+          <div className="mt-2 md:mt-3 text-center">
             <button
               onClick={startGame}
               disabled={selectedLevel === null}
-              className="text-sm text-gray-500 hover:text-primary-600 underline underline-offset-2 disabled:opacity-50"
+              className="text-xs md:text-sm text-gray-500 hover:text-primary-600 underline underline-offset-2 disabled:opacity-50"
             >
-              <Play size={14} className="inline mr-1" />
+              <Play size={12} className="inline mr-1" />
               单人快速练习（不计 AI 对手）
             </button>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4 mb-3 md:mb-6">
           <button
             onClick={() => onNavigate('vocab-test')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center">
-              <Gauge className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <Gauge className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">📊 词汇量测试</h3>
-              <p className="text-gray-500 text-sm">几道题预测词汇量 · 生成专属难度词库</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📊 词汇量测试</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">几道题预测词汇量 · 生成专属难度词库</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('mistakes')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-rose-400 to-red-500 rounded-xl flex items-center justify-center">
-              <NotebookPen className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-rose-400 to-red-500 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <NotebookPen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">📕 错题本</h3>
-              <p className="text-gray-500 text-sm">收录错题 · AI 强化词库 · 拿去 PK</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📕 错题本</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">收录错题 · AI 强化词库 · 拿去 PK</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('study')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center">
-              <BookOpen className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <BookOpen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">📚 学习模式</h3>
-              <p className="text-gray-500 text-sm">轻松背单词，掌握更多词汇</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📚 学习模式</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">轻松背单词，掌握更多词汇</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('rewards')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center">
-              <Gift className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <Gift className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">兑奖中心</h3>
-              <p className="text-gray-500 text-sm">用积分兑换补签卡和奖品</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">兑奖中心</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">用积分兑换补签卡和奖品</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('message-board')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center">
-              <MessageCircle className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-sky-400 to-sky-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <MessageCircle className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">留言贴</h3>
-              <p className="text-gray-500 text-sm">看看大家在聊什么</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">留言贴</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">看看大家在聊什么</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('ranking')}
-            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
           >
-            <div className="w-14 h-14 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-xl flex items-center justify-center">
-              <Trophy className="text-white" size={28} />
+            <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
+              <Trophy className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-lg text-gray-800">🏆 排行榜</h3>
-              <p className="text-gray-500 text-sm">查看高手排名，挑战极限</p>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">🏆 排行榜</h3>
+              <p className="hidden sm:block text-gray-500 text-sm">查看高手排名，挑战极限</p>
             </div>
           </button>
         </div>
@@ -620,8 +620,8 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="card mb-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Users className="text-primary-500" size={24} />
-                <h2 className="text-xl font-bold text-gray-800">👥 好友</h2>
+                <Users className="text-primary-500" size={20} />
+                <h2 className="text-base md:text-xl font-bold text-gray-800">👥 好友</h2>
                 <span className="bg-primary-100 text-primary-600 text-xs px-2 py-1 rounded-full">
                   {friends.length}
                 </span>
@@ -887,8 +887,8 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         )}
 
         <div className="card mt-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">🔥 游戏规则</h2>
-          <div className="space-y-3 text-gray-600">
+          <h2 className="text-base md:text-xl font-bold text-gray-800 mb-2 md:mb-4">🔥 游戏规则</h2>
+          <div className="space-y-2 md:space-y-3 text-gray-600 text-xs md:text-base">
             <div className="flex items-start gap-3">
               <Zap className="text-primary-500 mt-1 flex-shrink-0" size={20} />
               <p>排位赛优先匹配真人玩家，找不到合适对手时会自动切换为本地 AI 陪练（规则引擎）；每局 10 题，每题 13 秒；答对得 10 分 + 剩余秒数加成，先比准确率再比手速</p>
@@ -906,7 +906,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       </div>
       {challengeTarget && (
         <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
                 <SlidersHorizontal className="text-orange-600" size={24} />
@@ -1019,7 +1019,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       )}
       {incomingDuel && (
         <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
                 <Swords className="text-orange-600" size={24} />
