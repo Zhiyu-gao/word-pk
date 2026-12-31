@@ -165,7 +165,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
       <div className="min-h-screen py-8 px-4">
         <div className="card max-w-md mx-auto text-center">
           <Trophy className="mx-auto mb-4 text-yellow-500" size={56} />
-          <p className="text-gray-700 mb-4">登录后即可挑战 AI 闯关</p>
+          <p className="text-gray-700 mb-4">登录后即可挑战单词闯关</p>
           <button onClick={() => onNavigate('login')} className="btn-primary">去登录</button>
         </div>
       </div>
@@ -384,7 +384,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
     <div className="min-h-screen py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏰 AI 闯关</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">🏰 单词闯关</h1>
           <p className="text-white/80">10 关进阶挑战，每一关都有规则守关 Boss 按等级难度等你击败</p>
         </div>
 

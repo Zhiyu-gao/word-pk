@@ -404,7 +404,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
                 {statusFilter === 'mastered' ? '还没有已掌握的错词' : '错题本还是空的'}
               </p>
               <p className="text-sm text-gray-400">
-                在 AI 对战、AI 闯关、好友对战、单人练习里答错的词会自动出现在这里，也可以点上面的「记一道错题」手动添加
+                在 AI 对战、单词闯关、好友对战、单人练习里答错的词会自动出现在这里，也可以点上面的「记一道错题」手动添加
               </p>
             </div>
           ) : (

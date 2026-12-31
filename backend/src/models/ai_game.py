@@ -61,7 +61,7 @@ class AIBattleRound(Base):
 
 
 class AIStage(Base):
-    """AI 闯关关卡配置。"""
+    """单词闯关关卡配置。"""
     __tablename__ = "ai_stages"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)

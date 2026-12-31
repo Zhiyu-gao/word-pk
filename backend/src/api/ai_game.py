@@ -391,7 +391,7 @@ def get_ai_battle(battle_id: int, user=Depends(get_current_user), db: Session = 
     return {"success": True, "data": serialize_battle(battle)}
 
 
-# ---------------------------------------------------------------- AI 闯关
+# ---------------------------------------------------------------- 单词闯关
 
 def get_stage_progress_map(db: Session, user_id: int) -> dict[int, AIStageProgress]:
     rows = db.query(AIStageProgress).filter(AIStageProgress.user_id == user_id).all()

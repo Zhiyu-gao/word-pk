@@ -1,6 +1,6 @@
 <view class="page">
   <view class="hero challenge-hero">
-    <view class="hero-title">🏆 AI 闯关</view>
+    <view class="hero-title">🏆 单词闯关</view>
     <view class="hero-sub">10 关副本，从 CET-4 到 IELTS/GRE 逐关变难 · {{aiText}}</view>
   </view>
 

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# 注册所有模型后建表（含 AI 对战 / AI 闯关 / 错题本相关表）
+# 注册所有模型后建表（含 AI 对战 / 单词闯关 / 错题本相关表）
 from . import models  # noqa: F401
 from .api import (
     admin,

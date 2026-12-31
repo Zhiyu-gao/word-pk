@@ -90,7 +90,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
           console.error('解析 AI 对战配置失败', err);
         }
       }
-      // 没有新配置时，尝试恢复上次未打完的对局
+      // 没有新配置时，优先恢复上次未打完的对局；没有进行中的对局则直接按默认难度开一局
       try {
         const response = await aiApi.activeBattle();
         if (response.success && response.data) {
@@ -102,14 +102,14 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
             book_ids: data.settings.book_ids,
           });
           applyBattle(data);
-        } else {
-          setError('没有找到进行中的 AI 对战，请回首页选择难度开始');
+          setLoading(false);
+          return;
         }
       } catch (err) {
-        setError(getErrorResponseData(err).detail || '加载 AI 对战失败');
-      } finally {
-        setLoading(false);
+        console.error('恢复 AI 对战失败，按默认配置新开一局', err);
       }
+      setConfig(defaultConfig);
+      await launch(defaultConfig);
     };
     init();
   }, [applyBattle, launch]);

@@ -20,7 +20,7 @@ MASTER_STREAK = 2  # 收录后连续答对 2 次，自动标记为已掌握（�
 LEVEL_NAMES = {1: "CET-4 基础", 2: "CET-4 核心", 3: "CET-6", 4: "TOEFL", 5: "IELTS/GRE"}
 SOURCE_LABELS = {
     "ai_battle": "AI 对战",
-    "ai_challenge": "AI 闯关",
+    "ai_challenge": "单词闯关",
     "duel": "好友对战",
     "practice": "单人练习",
     "manual": "手动录入",

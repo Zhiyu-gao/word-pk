@@ -139,7 +139,7 @@
 
     <view wx:elif="{{mistakes.length === 0}}" class="empty">
       <view wx:if="{{tab === 'mastered'}}">还没有已掌握的错词，连续答对 2 次就会自动出现在这里</view>
-      <view wx:else>错题本还是空的。在 AI 对战、AI 闯关、好友对战、学习模式里答错的词会自动收录，也可以点上方「记一道错题」手动添加</view>
+      <view wx:else>错题本还是空的。在 AI 对战、单词闯关、好友对战、学习模式里答错的词会自动收录，也可以点上方「记一道错题」手动添加</view>
     </view>
 
     <view wx:else>

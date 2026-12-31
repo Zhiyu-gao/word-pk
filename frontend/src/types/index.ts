@@ -287,7 +287,7 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-// ---------------- AI 对战 / AI 闯关
+// ---------------- AI 对战 / 单词闯关
 
 export interface AILevelInfo {
   level: number;

@@ -1,8 +1,8 @@
-"""AI 对战 / AI 闯关的公共逻辑：出题、AI 作答、关卡种子。
+"""AI 对战 / 单词闯关的公共逻辑：出题、AI 作答、关卡种子。
 
 两套玩法刻意分开：
 - AI 对战：apply_ai_turn 调用本地大模型真实作答（Qwen3.5-4B），模型不可用时才降级为规则兜底；
-- AI 闯关：apply_rule_ai_turn 纯规则引擎，不请求任何模型，按关卡等级配置（思考时间、手滑率）判分。
+- 单词闯关：apply_rule_ai_turn 纯规则引擎，不请求任何模型，按关卡等级配置（思考时间、手滑率）判分。
 """
 from __future__ import annotations
 
@@ -153,7 +153,7 @@ def apply_ai_turn(word: Word, options: list[str], ai_level: int, time_limit: int
 
 
 def rule_ai_status() -> dict:
-    """AI 闯关的“守关人”状态：纯规则引擎，不探测/不依赖本地大模型。"""
+    """单词闯关的“守关人”状态：纯规则引擎，不探测/不依赖本地大模型。"""
     return {
         "online": True,
         "enabled": True,
@@ -165,7 +165,7 @@ def rule_ai_status() -> dict:
 
 
 def apply_rule_ai_turn(word: Word, options: list[str], ai_level: int, time_limit: int = TIME_LIMIT) -> dict:
-    """AI 闯关专用：纯规则判定 Boss 本题作答，不调用大模型。
+    """单词闯关专用：纯规则判定 Boss 本题作答，不调用大模型。
 
     规则只有两条，均按关卡等级配置（AI_LEVELS）：
     1) 正确率：以 (1 - slip_rate) 的概率选正确答案，否则从错误选项里随机选一个（“手滑”）；

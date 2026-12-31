@@ -19,7 +19,7 @@ miniprogram/
 │   └── format.js                   iOS 安全的日期解析（手动拆 YYYY-MM-DD HH:mm:ss）与展示格式化
 └── pages/
     ├── login/                      登录 / 注册 + 可展开服务器设置
-    ├── index/                      首页：用户卡片、挑战提醒、AI 对战（选词库来源+难度+AI 强度）、AI 闯关
+    ├── index/                      首页：用户卡片、挑战提醒、AI 对战（选词库来源+难度+AI 强度）、单词闯关
     ├── ai-battle/                  AI 对战：计时、作答反馈、结算逐题回顾；异常退出后可从 activeBattle 恢复
     ├── ai-challenge/               闯关关卡列表（解锁状态、星级、最佳成绩）
     ├── ai-run/                     闯关答题页

@@ -632,13 +632,13 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 key={level.id}
                 onClick={() => selectOfficialLevel(level.id)}
                 className={`p-4 rounded-xl transition-all duration-200 ${
-                  selectedLevel === level.id
+                  (selectedLevel ?? 1) === level.id
                     ? `${level.color} text-white scale-105 shadow-lg`
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                 }`}
               >
                 <div className="font-bold text-lg">{level.name}</div>
-                <div className={`text-xs mt-1 ${selectedLevel === level.id ? 'text-white/80' : 'text-gray-500'}`}>
+                <div className={`text-xs mt-1 ${(selectedLevel ?? 1) === level.id ? 'text-white/80' : 'text-gray-500'}`}>
                   {level.desc}
                 </div>
               </button>
@@ -723,9 +723,9 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="flex flex-col sm:flex-row gap-3">
             <button
               onClick={() => startAiBattle()}
-              disabled={(aiSourceMode === 'official' && selectedLevel === null) || (aiSourceMode === 'custom' && aiBookId === null)}
+              disabled={aiSourceMode === 'custom' && aiBookId === null}
               className={`flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all duration-200 ${
-                !((aiSourceMode === 'official' && selectedLevel === null) || (aiSourceMode === 'custom' && aiBookId === null))
+                !(aiSourceMode === 'custom' && aiBookId === null)
                   ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 transform hover:scale-102 shadow-lg'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
@@ -738,7 +738,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               className="flex-1 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-95 transition-all duration-200 shadow-lg"
             >
               <Trophy size={22} />
-              <span>AI 闯关</span>
+              <span>单词闯关</span>
             </button>
           </div>
           <div className="mt-5 pt-4 border-t border-gray-100">
@@ -1165,7 +1165,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </div>
             <div className="flex items-start gap-3">
               <Star className="text-yellow-500 mt-1 flex-shrink-0" size={20} />
-              <p>AI 闯关共 10 关：答对达标即通关，击败守关 Boss 加星，全对拿满 3 星</p>
+              <p>单词闯关共 10 关：答对达标即通关，击败守关 Boss 加星，全对拿满 3 星</p>
             </div>
             <div className="flex items-start gap-3">
               <Flame className="text-orange-500 mt-1 flex-shrink-0" size={20} />

@@ -1,4 +1,4 @@
-"""初始化数据库：建表 + 导入官方词库 + 写入 AI 闯关关卡。
+"""初始化数据库：建表 + 导入官方词库 + 写入 单词闯关关卡。
 
 旧版本这里把 MySQL 连接串写死了，和 src/database.py 的 SQLite 默认配置不一致，
 导致新机器一跑 init_db 就报错。现在统一复用 src.database 的 engine/SessionLocal。

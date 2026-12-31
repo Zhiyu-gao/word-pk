@@ -125,7 +125,7 @@
     <view class="muted">{{aiLevelDesc}}</view>
 
     <button class="btn btn-primary-o mt-24 {{canStartAi ? '' : 'btn-disabled'}}" bindtap="startAiBattle">开始 AI 对战</button>
-    <button class="btn btn-orange mt-16" bindtap="goAiChallenge">🏆 AI 闯关</button>
+    <button class="btn btn-orange mt-16" bindtap="goAiChallenge">🏆 单词闯关</button>
   </view>
 
   <!-- 快捷入口 -->
