@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, Bot, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
+import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, Bot, Gauge, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { friendApi, duelApi, vocabBookApi } from '../services/api';
 import type { ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
@@ -538,6 +538,19 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <button
+            onClick={() => onNavigate('vocab-test')}
+            className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
+          >
+            <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center">
+              <Gauge className="text-white" size={28} />
+            </div>
+            <div className="text-left">
+              <h3 className="font-bold text-lg text-gray-800">📊 词汇量测试</h3>
+              <p className="text-gray-500 text-sm">几道题预测词汇量 · 生成专属难度词库</p>
+            </div>
+          </button>
+
+          <button
             onClick={() => onNavigate('mistakes')}
             className="card flex items-center gap-4 p-6 hover:shadow-2xl transition-all duration-200 transform hover:scale-102"
           >
@@ -962,7 +975,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                               : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                           }`}
                         >
-                          {book.kind === 'ai_generated' ? '✨ ' : ''}{book.name} ({book.word_count})
+                          {(book.kind === 'ai_generated' || book.kind === 'vocab_test') ? '✨ ' : ''}{book.name} ({book.word_count})
                         </button>
                       ))}
                     </div>

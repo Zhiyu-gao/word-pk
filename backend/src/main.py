@@ -18,6 +18,7 @@ from .api import (
     ocr,
     rewards,
     vocab_books,
+    vocab_test,
     words,
     ws,
 )
@@ -55,6 +56,7 @@ app.include_router(ai_game.router, prefix="/api/ai", tags=["AI 对战与闯关"]
 app.include_router(mistakes.router, prefix="/api/mistakes", tags=["错题本"])
 app.include_router(ocr.router, prefix="/api/ocr", tags=["手写识别"])
 app.include_router(vocab_books.router, prefix="/api/vocab-books", tags=["词汇本"])
+app.include_router(vocab_test.router, prefix="/api/vocab-test", tags=["词汇量测试"])
 app.include_router(check_in.router, prefix="/api/check-in", tags=["签到"])
 app.include_router(rewards.router, prefix="/api/rewards", tags=["兑奖"])
 app.include_router(board.router, prefix="/api/board", tags=["留言板"])

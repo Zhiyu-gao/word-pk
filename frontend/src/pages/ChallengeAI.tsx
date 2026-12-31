@@ -151,7 +151,7 @@ const ChallengeAI: React.FC<ChallengeAIProps> = ({ onNavigate }) => {
                           : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                       }`}
                     >
-                      {book.kind === 'ai_generated' ? '✨ ' : ''}{book.name} ({book.word_count})
+                      {(book.kind === 'ai_generated' || book.kind === 'vocab_test') ? '✨ ' : ''}{book.name} ({book.word_count})
                     </button>
                   ))}
                 </div>

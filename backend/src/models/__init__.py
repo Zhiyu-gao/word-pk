@@ -19,4 +19,5 @@ from .reward_redemption import RewardRedemption
 from .user import RoleEnum, User
 from .user_word_progress import UserWordProgress
 from .vocab_book import VocabBook, VocabBookWord
+from .vocab_test import VocabTestSession
 from .word import Word

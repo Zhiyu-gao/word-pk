@@ -433,3 +433,81 @@ export interface AIStageAnswerResult extends AIRoundAnswerResult {
     question_count: number;
   } | null;
 }
+
+export interface VocabTestQuestion {
+  word_id: number;
+  word: string;
+  options: string[];
+  index: number;
+  total: number;
+}
+
+export interface VocabTestLevelBreakdown {
+  level: number;
+  name: string;
+  total: number;
+  estimated_known: number;
+  rate: number;
+}
+
+export interface VocabTestWrongWord {
+  word: string;
+  meaning: string;
+  level: number;
+}
+
+export interface VocabTestResult {
+  session_id: number;
+  estimated_vocabulary: number;
+  ci_low: number;
+  ci_high: number;
+  theta: number;
+  theta_sd: number;
+  correct_count: number;
+  total_questions: number;
+  accuracy: number;
+  level_label: string;
+  recommended_level: number;
+  recommended_level_name: string;
+  breakdown: VocabTestLevelBreakdown[];
+  wrong_words: VocabTestWrongWord[];
+  algorithm: string;
+}
+
+export interface VocabTestStartResponse {
+  session_id: number;
+  total: number;
+  question: VocabTestQuestion;
+}
+
+export interface VocabTestAnswerResponse {
+  session_id: number;
+  correct: boolean;
+  correct_meaning: string;
+  selected: string;
+  word: string;
+  answered: number;
+  total: number;
+  is_complete: boolean;
+  next_question: VocabTestQuestion | null;
+  result: VocabTestResult | null;
+}
+
+export interface VocabTestBookResult {
+  book: VocabBook;
+  composition: {
+    generated_from: string;
+    session_id: number;
+    estimated_vocabulary: number;
+    level_label: string;
+    recommended_level: number;
+    theta: number;
+    ci_low: number;
+    ci_high: number;
+    wrong_count: number;
+    frontier_count: number;
+    target_known_prob: number;
+    algorithm: string;
+  };
+  words: Word[];
+}

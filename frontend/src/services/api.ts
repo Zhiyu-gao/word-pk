@@ -33,6 +33,10 @@ import type {
   UserMistakeItem,
   GeneratedMistakeBank,
   OcrResult,
+  VocabTestStartResponse,
+  VocabTestAnswerResponse,
+  VocabTestResult,
+  VocabTestBookResult,
 } from '../types';
 import { getErrorResponseData } from '../services/errors';
 
@@ -586,6 +590,28 @@ export const adminApi = {
 
   updateUserRole: async (userId: number, role: string): Promise<ApiResponse<User>> => {
     const response = await api.put(`/admin/users/${userId}/role`, null, { params: { role } });
+    return response.data;
+  },
+};
+
+export const vocabTestApi = {
+  start: async (length: number): Promise<ApiResponse<VocabTestStartResponse>> => {
+    const response = await api.post('/vocab-test/start', { length });
+    return response.data;
+  },
+
+  answer: async (sessionId: number, wordId: number, selected: string): Promise<ApiResponse<VocabTestAnswerResponse>> => {
+    const response = await api.post(`/vocab-test/${sessionId}/answer`, { word_id: wordId, selected });
+    return response.data;
+  },
+
+  result: async (sessionId: number): Promise<ApiResponse<VocabTestResult>> => {
+    const response = await api.get(`/vocab-test/${sessionId}/result`);
+    return response.data;
+  },
+
+  generateBook: async (sessionId: number, size: number): Promise<ApiResponse<VocabTestBookResult>> => {
+    const response = await api.post(`/vocab-test/${sessionId}/book`, { size });
     return response.data;
   },
 };

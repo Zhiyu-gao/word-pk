@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, Trophy, Home, BookOpen, UserCircle, LogOut, Shield, Library, Gift, MessageCircle, Swords, Bot, NotebookPen } from 'lucide-react';
+import { User, Trophy, Home, BookOpen, UserCircle, LogOut, Shield, Library, Gift, MessageCircle, Swords, Bot, Gauge, NotebookPen } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 
 interface HeaderProps {
@@ -15,6 +15,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     { id: 'ranked', icon: Swords, label: '排位赛' },
     { id: 'challenge-ai', icon: Bot, label: '挑战 AI' },
     { id: 'ai-challenge', icon: Trophy, label: '单词闯关' },
+    { id: 'vocab-test', icon: Gauge, label: '词汇量测试' },
     { id: 'mistakes', icon: NotebookPen, label: '错题本' },
     { id: 'study', icon: BookOpen, label: '学习' },
     { id: 'vocab-books', icon: Library, label: '词汇本' },
