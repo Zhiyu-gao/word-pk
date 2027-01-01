@@ -27,7 +27,7 @@ const Ranking: React.FC<RankingProps> = ({ onNavigate }) => {
       case 1:
         return <Trophy className="text-yellow-500" size={24} />;
       case 2:
-        return <Medal className="text-gray-400" size={24} />;
+        return <Medal className="text-gray-500" size={24} />;
       case 3:
         return <Award className="text-amber-600" size={24} />;
       default:
@@ -108,7 +108,7 @@ const Ranking: React.FC<RankingProps> = ({ onNavigate }) => {
           <div className="card text-center py-12">
             <Trophy className="text-gray-300 mx-auto mb-4" size={64} />
             <p className="text-gray-500">暂无排名数据</p>
-            <p className="text-gray-400 text-sm mt-2">快去对战获取积分吧！</p>
+            <p className="text-gray-500 text-sm mt-2">快去对战获取积分吧！</p>
           </div>
         )}
 

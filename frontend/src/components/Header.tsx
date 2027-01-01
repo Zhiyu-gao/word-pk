@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   User,
   Trophy,
@@ -27,6 +27,9 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
   const { user, logout } = useGame();
   const [showMore, setShowMore] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const moreDialogRef = useRef<HTMLDivElement>(null);
+  const closeMoreButtonRef = useRef<HTMLButtonElement>(null);
 
   const navItems = [
     { id: 'home', icon: Home, label: '首页' },
@@ -49,14 +52,37 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
 
   useEffect(() => {
     if (!showMore) return;
+    const fallbackButton = moreButtonRef.current;
+    closeMoreButtonRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowMore(false);
+      if (event.key === 'Escape') {
+        setShowMore(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const dialog = moreDialogRef.current;
+      if (!dialog) return;
+      const focusable = dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
+      fallbackButton?.focus();
     };
   }, [showMore]);
 
@@ -187,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             onClick={() => handleNavigate('home')}
             className="flex min-w-0 items-center gap-1.5 text-base font-bold text-primary-600"
           >
-            <span className="text-xl leading-none">🎮</span>
+            <span className="text-xl leading-none" aria-hidden="true">🎮</span>
             <span className="truncate">单词大作战</span>
           </button>
 
@@ -205,7 +231,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                 </button>
                 <button
                   onClick={logout}
-                  className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"
+                  className="w-11 h-11 flex items-center justify-center text-gray-500 hover:text-red-500 rounded-lg"
                   title="退出登录"
                   aria-label="退出登录"
                 >
@@ -215,7 +241,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             ) : (
               <button
                 onClick={() => handleNavigate('login')}
-                className="flex items-center gap-1 px-3 py-1.5 bg-primary-500 text-white text-sm font-medium rounded-lg active:scale-95 transition-transform"
+                className="flex items-center justify-center gap-1 min-h-11 px-3.5 bg-primary-500 text-white text-sm font-medium rounded-lg active:scale-95 transition-transform"
               >
                 <User size={15} />
                 登录
@@ -235,26 +261,27 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 ${
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-11 ${
                   active ? 'text-primary-600' : 'text-gray-500 active:text-primary-500'
                 }`}
               >
-                <item.icon size={21} strokeWidth={active ? 2.4 : 1.9} />
+                <item.icon size={21} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
                 <span className={`text-[11px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
               </button>
             );
           })}
           <button
+            ref={moreButtonRef}
             onClick={() => setShowMore(true)}
             aria-label="打开全部功能"
             aria-expanded={showMore}
             aria-haspopup="dialog"
             aria-controls="mobile-more-menu"
-            className={`flex flex-col items-center justify-center gap-0.5 ${
+            className={`flex flex-col items-center justify-center gap-0.5 min-h-11 ${
               moreActive ? 'text-primary-600' : 'text-gray-500'
             }`}
           >
-            <LayoutGrid size={21} strokeWidth={moreActive ? 2.4 : 1.9} />
+            <LayoutGrid size={21} strokeWidth={moreActive ? 2.4 : 1.9} aria-hidden="true" />
             <span className={`text-[11px] ${moreActive ? 'font-bold' : 'font-medium'}`}>全部</span>
           </button>
         </div>
@@ -267,6 +294,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           onClick={() => setShowMore(false)}
         >
           <div
+            ref={moreDialogRef}
             id="mobile-more-menu"
             role="dialog"
             aria-modal="true"
@@ -277,11 +305,12 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-gray-800">全部功能</h3>
               <button
+                ref={closeMoreButtonRef}
                 onClick={() => setShowMore(false)}
-                className="p-1.5 rounded-full bg-gray-100 text-gray-500"
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200"
                 aria-label="关闭菜单"
               >
-                <X size={18} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -298,7 +327,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                         : 'border-gray-100 bg-gray-50 text-gray-700 active:bg-gray-100'
                     }`}
                   >
-                    <item.icon size={22} />
+                    <item.icon size={22} aria-hidden="true" />
                     <span className="text-xs font-medium leading-tight">{item.label}</span>
                   </button>
                 );
@@ -313,7 +342,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                       : 'border-gray-100 bg-gray-50 text-yellow-600'
                   }`}
                 >
-                  <Shield size={22} />
+                  <Shield size={22} aria-hidden="true" />
                   <span className="text-xs font-medium leading-tight">用户管理</span>
                 </button>
               )}

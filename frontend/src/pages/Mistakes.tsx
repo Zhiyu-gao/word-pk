@@ -355,7 +355,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
                     {generated.words.slice(0, 16).map((w) => (
                       <span key={w.id} className="px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs">{w.word}</span>
                     ))}
-                    {generated.words.length > 16 && <span className="text-xs text-gray-400">等 {generated.words.length} 词</span>}
+                    {generated.words.length > 16 && <span className="text-xs text-gray-500">等 {generated.words.length} 词</span>}
                   </div>
                   <button
                     onClick={() => onNavigate('home')}
@@ -396,14 +396,14 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
           </div>
 
           {loading ? (
-            <div className="text-center text-gray-400 py-8">加载中...</div>
+            <div className="text-center text-gray-500 py-8">加载中...</div>
           ) : mistakes.length === 0 ? (
             <div className="text-center py-10">
               <div className="text-5xl mb-3">📭</div>
               <p className="text-gray-600 mb-1">
                 {statusFilter === 'mastered' ? '还没有已掌握的错词' : '错题本还是空的'}
               </p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 在排位赛、AI 陪练、单词闯关、好友对战、单人练习里答错的词会自动出现在这里，也可以点上面的「记一道错题」手动添加
               </p>
             </div>
@@ -415,7 +415,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xl font-bold text-gray-800">{item.word}</span>
-                        {item.phonetic && <span className="text-sm text-gray-400">{item.phonetic}</span>}
+                        {item.phonetic && <span className="text-sm text-gray-500">{item.phonetic}</span>}
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-500">{item.level_name}</span>
                         {item.mastered && (
                           <span className="text-[11px] px-2 py-0.5 rounded-full bg-green-100 text-green-700 inline-flex items-center gap-1">
@@ -469,7 +469,7 @@ const Mistakes: React.FC<MistakesProps> = ({ onNavigate }) => {
             </button>
           </div>
           {books.length === 0 ? (
-            <p className="text-sm text-gray-400">还没有生成记录。先点上方「AI 生成强化词库」，之后和好友 PK 时在「我的词汇本」里勾选它即可。</p>
+            <p className="text-sm text-gray-500">还没有生成记录。先点上方「AI 生成强化词库」，之后和好友 PK 时在「我的词汇本」里勾选它即可。</p>
           ) : (
             <div className="space-y-3">
               {books.map((book) => (

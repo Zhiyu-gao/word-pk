@@ -276,7 +276,7 @@ const Study: React.FC<StudyProps> = () => {
             <p className="text-gray-500">
               {isLoading ? '加载中...' : reviewMode ? '当前还没有可复习的已刷单词' : '当前设置下没有新的生词'}
             </p>
-            {!user && <p className="text-sm text-gray-400 mt-3">登录后可以选择自己的词汇本。</p>}
+            {!user && <p className="text-sm text-gray-500 mt-3">登录后可以选择自己的词汇本。</p>}
           </div>
         </div>
       </div>

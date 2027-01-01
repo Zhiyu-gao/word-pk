@@ -200,7 +200,7 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
                   className={`w-full py-3 rounded-xl font-semibold transition-all ${
                     prize.can_redeem
                       ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-lg'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : 'bg-gray-100 text-gray-500 cursor-not-allowed'
                   }`}
                 >
                   {isRedeeming ? '兑换中...' : prize.can_redeem ? '立即兑换' : '积分不足'}
@@ -345,7 +345,7 @@ const Rewards: React.FC<RewardsProps> = ({ onNavigate }) => {
                   </div>
                   <div className="text-left sm:text-right">
                     <div className="font-semibold text-primary-600">-{item.cost_points} 积分</div>
-                    <div className="text-xs text-gray-400">{new Date(item.created_at).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">{new Date(item.created_at).toLocaleString()}</div>
                   </div>
                 </div>
               ))}

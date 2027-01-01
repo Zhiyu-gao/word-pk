@@ -94,7 +94,7 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
                 <p className="text-gray-500 text-sm">{user.email || '未填写邮箱'}</p>
               </div>
             </div>
-            <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all">
+            <button className="p-2 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all">
               <Settings size={24} />
             </button>
           </div>
@@ -150,7 +150,7 @@ const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
               disabled={checkingIn || checkInStatus?.checked_today}
               className={`px-5 py-3 rounded-xl font-semibold transition-colors ${
                 checkInStatus?.checked_today
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
                   : 'bg-yellow-500 text-white hover:bg-yellow-600'
               }`}
             >

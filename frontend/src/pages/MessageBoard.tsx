@@ -138,11 +138,11 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
               onChange={(event) => setContent(event.target.value.slice(0, 500))}
               disabled={!user}
               rows={3}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary-500 disabled:bg-gray-50 disabled:text-gray-400 resize-none"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-primary-500 disabled:bg-gray-50 disabled:text-gray-500 resize-none"
               placeholder={user ? '写点什么吧，最多 500 字' : '登录后可以发布留言'}
             />
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-gray-400">{content.length}/500</span>
+              <span className="text-sm text-gray-500">{content.length}/500</span>
               {user ? (
                 <button
                   type="submit"
@@ -150,7 +150,7 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
                   className={`px-5 py-3 rounded-xl font-semibold flex items-center gap-2 transition-colors ${
                     content.trim() && !sending
                       ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-lg'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : 'bg-gray-100 text-gray-500 cursor-not-allowed'
                   }`}
                 >
                   <Send size={18} />
@@ -186,7 +186,7 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
                     {message.role === 'admin' && (
                       <span className="text-xs px-2 py-1 rounded-full bg-yellow-100 text-yellow-700">管理员</span>
                     )}
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500">
                       {new Date(message.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -195,7 +195,7 @@ const MessageBoard: React.FC<MessageBoardProps> = ({ onNavigate }) => {
                 {isAdmin && (
                   <button
                     onClick={() => handleDelete(message.id)}
-                    className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="p-2 rounded-lg text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors"
                     title="删除留言"
                   >
                     <Trash2 size={18} />

@@ -247,7 +247,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
               <div className="text-sm text-gray-500">我</div>
               <div className="text-2xl font-bold text-primary-600">{myScore}</div>
             </div>
-            <div className="text-gray-400 font-semibold">VS</div>
+            <div className="text-gray-500 font-semibold">VS</div>
             <div>
               <div className="text-sm text-gray-500">{opponentName}</div>
               <div className="text-2xl font-bold text-orange-500">{opponentScore}</div>
@@ -293,7 +293,7 @@ const DuelBattle: React.FC<DuelBattleProps> = ({ onNavigate }) => {
                     >
                       <div className="flex items-start justify-between gap-4 mb-3">
                         <div>
-                          <div className="text-xs text-gray-400 mb-1">第 {index + 1} 题</div>
+                          <div className="text-xs text-gray-500 mb-1">第 {index + 1} 题</div>
                           <div className="text-xl font-bold text-gray-800">{round.word}</div>
                           {round.phonetic && <div className="text-sm text-gray-500 mt-1">{round.phonetic}</div>}
                         </div>

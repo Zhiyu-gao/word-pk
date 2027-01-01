@@ -248,10 +248,10 @@ const VocabBooks: React.FC<VocabBooksProps> = ({ onNavigate }) => {
                       <div key={word.id} className="p-3 bg-white border border-gray-100 rounded-lg">
                         <div className="flex items-baseline gap-2">
                           <span className="font-bold text-gray-800">{word.word}</span>
-                          {word.phonetic && <span className="text-sm text-gray-400">{word.phonetic}</span>}
+                          {word.phonetic && <span className="text-sm text-gray-500">{word.phonetic}</span>}
                         </div>
                         <div className="text-gray-600 mt-1">{word.meaning}</div>
-                        {word.example && <div className="text-xs text-gray-400 mt-2">{word.example}</div>}
+                        {word.example && <div className="text-xs text-gray-500 mt-2">{word.example}</div>}
                       </div>
                     ))}
                   </div>

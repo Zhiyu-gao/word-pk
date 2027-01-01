@@ -276,7 +276,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
 
           <div className="card mb-4">
             <div className="text-center py-5">
-              <div className="text-sm text-gray-400 mb-2">这个单词最接近的意思是？</div>
+              <div className="text-sm text-gray-500 mb-2">这个单词最接近的意思是？</div>
               <div className="text-4xl md:text-5xl font-extrabold tracking-wide text-gray-800 break-all">
                 {question.word}
               </div>
@@ -291,7 +291,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
               if (feedback) {
                 if (isCorrectOption) cls = 'bg-emerald-50 border-emerald-500 text-emerald-700';
                 else if (isSelected) cls = 'bg-red-50 border-red-400 text-red-700';
-                else cls = 'bg-gray-50 border-gray-200 text-gray-400';
+                else cls = 'bg-gray-50 border-gray-200 text-gray-500';
               }
               return (
                 <button
@@ -382,7 +382,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
               <span className="px-2.5 py-1 rounded-full bg-gray-100">正确率 {Math.round(result.accuracy * 100)}%</span>
               <span className="px-2.5 py-1 rounded-full bg-gray-100">能力 θ = {result.theta.toFixed(2)} ± {result.theta_sd.toFixed(2)}</span>
             </div>
-            <div className="mt-3 text-xs text-gray-400 flex items-start justify-center gap-1 text-left max-w-xl mx-auto">
+            <div className="mt-3 text-xs text-gray-500 flex items-start justify-center gap-1 text-left max-w-xl mx-auto">
               <Info size={14} className="shrink-0 mt-0.5" />
               <span>θ 是模型里的“词汇能力值”，越大代表认识词越多；± 后面是估计的不确定度。题量越多，参考区间越窄。</span>
             </div>
@@ -429,7 +429,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-gray-400 mt-2">生成专属词库时，这些答错词会优先收录。</p>
+              <p className="text-xs text-gray-500 mt-2">生成专属词库时，这些答错词会优先收录。</p>
             </div>
           )}
 
@@ -483,7 +483,7 @@ const VocabTest: React.FC<VocabTestProps> = ({ onNavigate }) => {
                   </span>
                 ))}
                 {generatedBook.words.length > 8 && (
-                  <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-100 text-xs text-gray-400">
+                  <span className="px-2.5 py-1 rounded-lg bg-white border border-emerald-100 text-xs text-gray-500">
                     等 {generatedBook.words.length} 个词
                   </span>
                 )}

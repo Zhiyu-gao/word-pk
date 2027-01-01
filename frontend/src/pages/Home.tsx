@@ -440,7 +440,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <h1 className="text-lg md:text-3xl font-bold tracking-tight text-white mb-0.5 md:mb-1 drop-shadow">
             今天，想怎么练？
           </h1>
-          <p className="text-white/85 text-xs md:text-sm text-pretty">
+          <p className="text-white/90 text-xs md:text-sm text-pretty">
             排位匹配真人，5 秒无人自动 AI 陪练
           </p>
         </div>
@@ -491,7 +491,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 key={level.id}
                 onClick={() => selectOfficialLevel(level.id)}
                 aria-pressed={(selectedLevel ?? 1) === level.id}
-                className={`p-2 sm:p-4 rounded-lg sm:rounded-xl transition duration-200 ${
+                className={`min-h-11 p-2 sm:p-4 rounded-lg sm:rounded-xl transition duration-200 active:scale-[0.98] ${
                   (selectedLevel ?? 1) === level.id
                     ? `${level.color} text-white sm:scale-105 shadow-md sm:shadow-lg`
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
@@ -543,7 +543,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-4 mb-3 md:mb-6">
           <button
             onClick={() => onNavigate('vocab-test')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Gauge className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -556,7 +556,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('mistakes')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-rose-400 to-red-500 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <NotebookPen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -569,7 +569,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('study')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <BookOpen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -582,7 +582,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('rewards')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Gift className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -595,7 +595,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('message-board')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-sky-400 to-sky-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <MessageCircle className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -608,7 +608,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('ranking')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.99] transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Trophy className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -759,7 +759,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                             <div className="font-medium text-gray-800">{userItem.nickname}</div>
                             {userItem.status === 'friend' && (
                               <span className={`inline-flex items-center gap-1 text-xs ${
-                                userItem.is_online ? 'text-green-600' : 'text-gray-400'
+                                userItem.is_online ? 'text-green-600' : 'text-gray-500'
                               }`}>
                                 <span className={`w-2 h-2 rounded-full ${userItem.is_online ? 'bg-green-500' : 'bg-gray-300'}`} />
                                 {userItem.is_online ? '在线' : '离线'}
@@ -852,7 +852,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                       <div>
                         <div className="flex items-center gap-2">
                           <div className="font-medium text-gray-800">{friend.nickname}</div>
-                          <span className={`text-xs ${friend.is_online ? 'text-green-600' : 'text-gray-400'}`}>
+                          <span className={`text-xs ${friend.is_online ? 'text-green-600' : 'text-gray-500'}`}>
                             {friend.is_online ? '在线' : '离线'}
                           </span>
                         </div>
@@ -1012,7 +1012,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 disabled={challengeSettings.source_mode === 'custom' && challengeSettings.book_ids.length === 0}
                 className={`flex-1 py-3 rounded-lg transition-colors font-semibold ${
                   challengeSettings.source_mode === 'custom' && challengeSettings.book_ids.length === 0
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                     : 'bg-orange-500 text-white hover:bg-orange-600'
                 }`}
               >

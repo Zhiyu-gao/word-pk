@@ -311,7 +311,7 @@ const HandwritingImport: React.FC<HandwritingImportProps> = ({ mode, bookId, boo
                       <span className="text-[11px] text-blue-600 mt-0.5 whitespace-nowrap">已纠正：{item.correctedFrom}</span>
                     )}
                     {!item.correctedFrom && item.recognizedMeaning && item.recognizedMeaning !== item.meaning && (
-                      <span className="text-[11px] text-gray-400 mt-0.5 truncate max-w-full" title={item.recognizedMeaning}>图中：{item.recognizedMeaning}</span>
+                      <span className="text-[11px] text-gray-500 mt-0.5 truncate max-w-full" title={item.recognizedMeaning}>图中：{item.recognizedMeaning}</span>
                     )}
                   </div>
                 </div>

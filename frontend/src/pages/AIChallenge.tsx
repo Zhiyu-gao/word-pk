@@ -219,7 +219,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                   <div className="text-3xl font-bold text-primary-600">{run.score}</div>
                   <div className="text-xs text-gray-500">答对 {run.correct_count}/{run.stage.question_count}</div>
                 </div>
-                <div className="text-gray-400 font-semibold">VS</div>
+                <div className="text-gray-500 font-semibold">VS</div>
                 <div>
                   <div className="text-sm text-gray-500">{bossLabel}</div>
                   <div className="text-3xl font-bold text-orange-500">{run.ai_score}</div>
@@ -265,7 +265,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                   <div key={round.round_number} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div className="flex items-start justify-between gap-4 mb-3">
                       <div>
-                        <div className="text-xs text-gray-400 mb-1">第 {round.round_number} 题</div>
+                        <div className="text-xs text-gray-500 mb-1">第 {round.round_number} 题</div>
                         <div className="text-xl font-bold text-gray-800">{round.word}</div>
                       </div>
                       <div className="text-right">
@@ -316,7 +316,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                 <div className="text-2xl font-bold text-primary-600">{scores.user}</div>
                 <div className="text-xs text-gray-500">答对 {scores.correct}/{run.stage.question_count}</div>
               </div>
-              <div className="text-gray-400 font-semibold flex flex-col items-center">
+              <div className="text-gray-500 font-semibold flex flex-col items-center">
                 <Swords size={18} />
                 <span className="text-xs mt-1">过关需答对 {run.stage.pass_correct} 题</span>
               </div>
@@ -405,7 +405,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                 <span className="w-2 h-2 rounded-full bg-indigo-500" />
                 规则引擎守关 · 不依赖大模型
               </span>
-              <div className="text-xs text-gray-400 mt-1">星级：1★ 通关 · 2★ 击败 Boss · 3★ 全对通关</div>
+              <div className="text-xs text-gray-500 mt-1">星级：1★ 通关 · 2★ 击败 Boss · 3★ 全对通关</div>
             </div>
           </div>
         </div>
@@ -441,7 +441,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                 ) : stage.unlocked ? (
                   <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full whitespace-nowrap">可挑战</span>
                 ) : (
-                  <Lock size={20} className="text-gray-400 shrink-0" />
+                  <Lock size={20} className="text-gray-500 shrink-0" />
                 )}
               </div>
 
@@ -475,7 +475,7 @@ const AIChallenge: React.FC<AIChallengeProps> = ({ onNavigate }) => {
                 disabled={!stage.unlocked || startingId === stage.id}
                 className={`w-full py-3 rounded-xl font-semibold transition-colors ${
                   !stage.unlocked
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                     : stage.progress.cleared
                       ? 'bg-green-500 text-white hover:bg-green-600'
                       : 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-95'

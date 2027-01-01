@@ -36,9 +36,26 @@ const pageFromHash = (): PageType => {
 };
 
 const PageFallback = () => (
-  <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 py-16 text-white/90" role="status" aria-live="polite">
-    <div className="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-    <span className="text-sm">加载中…</span>
+  <div
+    className="max-w-5xl mx-auto px-3 md:px-4 py-6 min-h-[60vh]"
+    role="status"
+    aria-live="polite"
+    aria-busy="true"
+  >
+    <span className="sr-only">页面加载中…</span>
+    <div className="animate-pulse">
+      <div className="h-8 w-44 mx-auto rounded-lg bg-white/25 mb-5" />
+      <div className="card mb-4 space-y-3">
+        <div className="h-5 w-32 rounded bg-gray-200" />
+        <div className="h-12 rounded-xl bg-gray-100" />
+        <div className="h-12 rounded-xl bg-gray-100" />
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="card h-24" />
+        ))}
+      </div>
+    </div>
   </div>
 );
 

@@ -227,7 +227,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
                 <div className="text-sm text-gray-500">我</div>
                 <div className="text-3xl font-bold text-primary-600">{battle.user_score}</div>
               </div>
-              <div className="text-gray-400 font-semibold">VS</div>
+              <div className="text-gray-500 font-semibold">VS</div>
               <div>
                 <div className="text-sm text-gray-500">{aiLabel} · Lv.{battle.ai_level}</div>
                 <div className="text-3xl font-bold text-orange-500">{battle.ai_score}</div>
@@ -260,7 +260,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
                 <div key={round.round_number} className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
-                      <div className="text-xs text-gray-400 mb-1 whitespace-nowrap">第 {round.round_number} 题 · Lv.{round.level}</div>
+                      <div className="text-xs text-gray-500 mb-1 whitespace-nowrap">第 {round.round_number} 题 · Lv.{round.level}</div>
                       <div className="text-xl font-bold text-gray-800">{round.word}</div>
                       {round.phonetic && <div className="text-sm text-gray-500 mt-1">{round.phonetic}</div>}
                     </div>
@@ -310,7 +310,7 @@ const AIBattle: React.FC<AIBattleProps> = ({ onNavigate }) => {
               <div className="text-sm text-gray-500">{user?.nickname || '我'}</div>
               <div className="text-2xl font-bold text-primary-600">{scores.user}</div>
             </div>
-            <div className="text-gray-400 font-semibold flex flex-col items-center">
+            <div className="text-gray-500 font-semibold flex flex-col items-center">
               <Swords size={18} />
               <span className="text-xs mt-0.5">第 {currentIndex + 1}/{battle.rounds.length} 题</span>
             </div>
