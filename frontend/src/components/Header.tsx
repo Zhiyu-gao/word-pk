@@ -67,19 +67,53 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
 
   return (
     <>
-      {/* 桌面端：完整菜单一次铺开 */}
-      <header className="hidden md:block bg-white/95 backdrop-blur-sm shadow-lg sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5">
-          <div className="flex items-center justify-between gap-3">
+      {/* 桌面端：宽屏单行导航，窄桌面两行兜底 */}
+      <header className="hidden md:block bg-white/90 backdrop-blur-md border-b border-white/60 shadow-[0_4px_20px_-8px_rgba(30,27,75,0.18)] sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex items-center justify-between gap-3 py-2.5 xl:py-2">
             <button
               onClick={() => handleNavigate('home')}
-              className="flex shrink-0 items-center gap-2 text-lg sm:text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors whitespace-nowrap"
+              className="flex shrink-0 items-center gap-2 text-lg font-bold text-primary-600 hover:text-primary-700 transition-colors whitespace-nowrap"
             >
-              <span className="text-2xl">🎮</span>
+              <span className="text-2xl" aria-hidden="true">🎮</span>
               <span>单词大作战</span>
             </button>
 
-            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <nav aria-label="主导航" className="hidden xl:flex flex-1 min-w-0 items-center justify-center gap-0.5">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavigate(item.id)}
+                  title={item.label}
+                  aria-current={currentPage === item.id ? 'page' : undefined}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
+                    currentPage === item.id
+                      ? 'bg-primary-50 text-primary-700 font-semibold'
+                      : 'text-gray-600 font-medium hover:bg-gray-100 hover:text-gray-900'
+                  }`}
+                >
+                  <item.icon size={16} className="shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              {isAdmin && (
+                <button
+                  onClick={() => handleNavigate('admin-users')}
+                  title="用户管理"
+                  aria-current={currentPage === 'admin-users' ? 'page' : undefined}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
+                    currentPage === 'admin-users'
+                      ? 'bg-yellow-50 text-yellow-700 font-semibold'
+                      : 'text-yellow-600 font-medium hover:bg-yellow-50'
+                  }`}
+                >
+                  <Shield size={16} className="shrink-0" aria-hidden="true" />
+                  <span>用户管理</span>
+                </button>
+              )}
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-2">
               {user ? (
                 <>
                   <button
@@ -87,11 +121,11 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                     className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors whitespace-nowrap"
                   >
                     <UserCircle size={26} />
-                    <span className="max-w-32 truncate font-medium">{user.nickname}</span>
+                    <span className="max-w-28 truncate text-sm font-medium">{user.nickname}</span>
                   </button>
                   <button
                     onClick={logout}
-                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                     title="退出登录"
                     aria-label="退出登录"
                   >
@@ -101,30 +135,30 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
               ) : (
                 <button
                   onClick={() => handleNavigate('login')}
-                  className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 transition-colors shadow-sm"
                 >
-                  <User size={18} />
+                  <User size={17} />
                   <span className="font-medium">登录</span>
                 </button>
               )}
             </div>
           </div>
 
-          <nav aria-label="主导航" className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          <nav aria-label="主导航" className="xl:hidden pb-2.5 flex flex-wrap items-center justify-center gap-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
                 title={item.label}
                 aria-current={currentPage === item.id ? 'page' : undefined}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
                   currentPage === item.id
-                    ? 'bg-primary-100 text-primary-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'bg-primary-50 text-primary-700 font-semibold'
+                    : 'text-gray-600 font-medium hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
-                <item.icon size={17} className="shrink-0" />
-                <span className="font-medium">{item.label}</span>
+                <item.icon size={16} className="shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
               </button>
             ))}
             {isAdmin && (
@@ -132,14 +166,14 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                 onClick={() => handleNavigate('admin-users')}
                 title="用户管理"
                 aria-current={currentPage === 'admin-users' ? 'page' : undefined}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
                   currentPage === 'admin-users'
-                    ? 'bg-yellow-100 text-yellow-700'
-                    : 'text-yellow-600 hover:bg-yellow-50'
+                    ? 'bg-yellow-50 text-yellow-700 font-semibold'
+                    : 'text-yellow-600 font-medium hover:bg-yellow-50'
                 }`}
               >
-                <Shield size={17} className="shrink-0" />
-                <span className="font-medium">用户管理</span>
+                <Shield size={16} className="shrink-0" aria-hidden="true" />
+                <span>用户管理</span>
               </button>
             )}
           </nav>

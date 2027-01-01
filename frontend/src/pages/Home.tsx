@@ -434,14 +434,14 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const incomingDuel = pendingDuels[0];
 
   return (
-    <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-2 md:mb-8">
-          <h1 className="hidden md:block text-5xl font-bold tracking-tight text-white mb-4 drop-shadow-lg">
-            🎮 单词大作战
+    <div className="min-h-screen py-3 md:py-6 px-3 md:px-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-3 md:mb-5">
+          <h1 className="text-lg md:text-3xl font-bold tracking-tight text-white mb-0.5 md:mb-1 drop-shadow">
+            今天，想怎么练？
           </h1>
-          <p className="text-white/90 text-xs md:text-lg text-pretty">
-            测试你的词汇量，挑战更高分数！
+          <p className="text-white/85 text-xs md:text-sm text-pretty">
+            排位匹配真人，5 秒无人自动 AI 陪练
           </p>
         </div>
 
@@ -508,21 +508,21 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <button
               onClick={() => onNavigate('ranked')}
-              className="col-span-2 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-1.5 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 md:hover:scale-[1.02] shadow-lg"
+              className="col-span-2 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-2 transition duration-200 bg-gradient-to-r from-indigo-500 to-blue-600 text-white hover:from-indigo-600 hover:to-blue-700 md:hover:-translate-y-0.5 shadow-lg shadow-indigo-500/20"
             >
               <Swords size={19} />
               <span>开始排位赛</span>
             </button>
             <button
               onClick={() => onNavigate('challenge-ai')}
-              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-indigo-100 active:scale-[0.99] transition duration-200"
             >
               <Bot size={18} />
               <span>挑战 AI</span>
             </button>
             <button
               onClick={() => onNavigate('ai-challenge')}
-              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-2 bg-amber-50 text-amber-700 border border-amber-100 hover:bg-amber-100 active:scale-[0.99] transition duration-200"
             >
               <Trophy size={18} />
               <span>单词闯关</span>
@@ -550,7 +550,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </div>
             <div className="text-left">
               <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">词汇量测试</h3>
-              <p className="hidden sm:block text-gray-500 text-sm">几道题预测词汇量 · 生成专属难度词库</p>
+              <p className="hidden sm:block text-gray-500 text-sm">预测词汇量，生成专属词库</p>
             </div>
           </button>
 
@@ -563,7 +563,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             </div>
             <div className="text-left">
               <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">错题本</h3>
-              <p className="hidden sm:block text-gray-500 text-sm">收录错题 · AI 强化词库 · 拿去 PK</p>
+              <p className="hidden sm:block text-gray-500 text-sm">收录错题，AI 强化词库</p>
             </div>
           </button>
 
