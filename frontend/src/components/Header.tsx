@@ -95,7 +95,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     <>
       {/* 桌面端：宽屏单行导航，窄桌面两行兜底 */}
       <header className="hidden md:block bg-white/90 backdrop-blur-md border-b border-white/60 shadow-[0_4px_20px_-8px_rgba(30,27,75,0.18)] sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between gap-3 py-2.5 xl:py-2">
             <button
               onClick={() => handleNavigate('home')}
@@ -112,7 +112,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                   onClick={() => handleNavigate(item.id)}
                   title={item.label}
                   aria-current={currentPage === item.id ? 'page' : undefined}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
                     currentPage === item.id
                       ? 'bg-primary-50 text-primary-700 font-semibold'
                       : 'text-gray-600 font-medium hover:bg-gray-100 hover:text-gray-900'
@@ -127,7 +127,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                   onClick={() => handleNavigate('admin-users')}
                   title="用户管理"
                   aria-current={currentPage === 'admin-users' ? 'page' : undefined}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[13px] transition-colors whitespace-nowrap ${
                     currentPage === 'admin-users'
                       ? 'bg-yellow-50 text-yellow-700 font-semibold'
                       : 'text-yellow-600 font-medium hover:bg-yellow-50'
@@ -139,23 +139,23 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
               )}
             </nav>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               {user ? (
                 <>
                   <button
                     onClick={() => handleNavigate('profile')}
-                    className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors whitespace-nowrap"
+                    className="flex items-center gap-1.5 text-gray-600 hover:text-primary-600 transition-colors whitespace-nowrap"
                   >
-                    <UserCircle size={26} />
-                    <span className="max-w-28 truncate text-sm font-medium">{user.nickname}</span>
+                    <UserCircle size={22} aria-hidden="true" />
+                    <span className="max-w-24 truncate text-sm font-medium">{user.nickname}</span>
                   </button>
                   <button
                     onClick={logout}
-                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                     title="退出登录"
                     aria-label="退出登录"
                   >
-                    <LogOut size={20} />
+                    <LogOut size={18} aria-hidden="true" />
                   </button>
                 </>
               ) : (
