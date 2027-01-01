@@ -1,10 +1,36 @@
 services:
+  wp-mysql:
+    image: mysql:8
+    container_name: wp_mysql
+    restart: always
+    mem_limit: 512m
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+    environment:
+      MYSQL_ROOT_PASSWORD: ${WP_MYSQL_ROOT_PASSWORD:?WP_MYSQL_ROOT_PASSWORD must be set}
+      MYSQL_DATABASE: ${WP_MYSQL_DATABASE:-word_pk}
+      MYSQL_USER: ${WP_MYSQL_USER:-wordpk}
+      MYSQL_PASSWORD: ${WP_MYSQL_PASSWORD:?WP_MYSQL_PASSWORD must be set}
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - wp_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
   wp-backend:
     build: ./backend
     container_name: wp_backend
     restart: always
     mem_limit: 512m
     environment:
+      DATABASE_URL: mysql+pymysql://${WP_MYSQL_USER:-wordpk}:${WP_MYSQL_PASSWORD:?WP_MYSQL_PASSWORD must be set}@wp-mysql:3306/${WP_MYSQL_DATABASE:-word_pk}?charset=utf8mb4
       AI_LLM_ENABLED: "1"
       AI_LLM_BASE_URL: http://host.docker.internal:11434/v1
       AI_LLM_MODEL: qwen3.5:4b
@@ -13,11 +39,14 @@ services:
       OCR_LLM_MODEL: qwen3.5:4b
       OCR_LLM_TIMEOUT: "180"
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set}
+    depends_on:
+      wp-mysql:
+        condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./backend/word_pk.db:/app/word_pk.db
       - ./backend/wordgen:/app/wordgen
+
   wp-frontend:
     build: ./frontend
     container_name: wp_frontend
@@ -27,3 +56,6 @@ services:
       - "82:80"
     depends_on:
       - wp-backend
+
+volumes:
+  wp_mysql_data:

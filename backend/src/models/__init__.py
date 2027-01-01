@@ -9,6 +9,7 @@ from .ai_game import (
 from .board_message import BoardMessage
 from .chat_message import ChatMessage
 from .check_in import CheckIn
+from .duel import Duel, DuelRound
 from .friend_relation import FriendRelation, FriendStatus
 from .game_record import GameRecord
 from .login_log import LoginLog

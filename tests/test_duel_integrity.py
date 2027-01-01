@@ -1,8 +1,7 @@
 """Regression tests for server-authoritative scoring and exactly-once settlement."""
-import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 
-from conftest import DB_PATH, call, is_ok
+from conftest import call, db_query, is_ok
 
 
 def _ensure_friendship(accounts):
@@ -38,11 +37,7 @@ def _start_duel(accounts):
 
 
 def _meaning(word_id):
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        return conn.execute("SELECT meaning FROM words WHERE id=?", (word_id,)).fetchone()[0]
-    finally:
-        conn.close()
+    return db_query(f"SELECT meaning FROM words WHERE id={int(word_id)} LIMIT 1;").strip()
 
 
 def _answer(token, duel_id, round_item):

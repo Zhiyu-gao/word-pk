@@ -15,7 +15,7 @@ chmod +x start-all.sh
 | 服务 | 地址 | 说明 |
 | --- | --- | --- |
 | 前端页面 | http://127.0.0.1:5174 | 由 `frontend/server.mjs` 托管构建产物，并把 `/api`、`/ws` 反向代理到后端 |
-| 后端 API | http://127.0.0.1:8001 | FastAPI + SQLite（`backend/word_pk.db`） |
+| 后端 API | http://127.0.0.1:8001 | FastAPI + MySQL（生产 `word_pk` 库，容器 `wp_mysql`；本地开发可回退 SQLite） |
 | 本地大模型 | http://127.0.0.1:8081/v1 | Qwen3.5-0.8B-4bit（MLX，OpenAI 兼容接口），当 AI 对战/闯关对手 |
 | 本地视觉模型 | http://127.0.0.1:8082/v1 | Qwen3.5-4B-MLX-4bit（MLX，自带视觉，OpenAI 兼容接口），手写本拍照识别 |
 

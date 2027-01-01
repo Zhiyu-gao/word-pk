@@ -29,10 +29,13 @@ def run_migrations(engine):
                 if name not in existing:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}"))
         if "duel_rounds" in tables:
-            conn.execute(text(
-                "CREATE UNIQUE INDEX IF NOT EXISTS uq_duel_round_number "
-                "ON duel_rounds (duel_id, round_number)"
-            ))
+            # MySQL 8 不支持 CREATE INDEX IF NOT EXISTS，先通过元数据判断。
+            existing_indexes = {index["name"] for index in inspector.get_indexes("duel_rounds")}
+            if "uq_duel_round_number" not in existing_indexes:
+                conn.execute(text(
+                    "CREATE UNIQUE INDEX uq_duel_round_number "
+                    "ON duel_rounds (duel_id, round_number)"
+                ))
             # Existing games receive a valid first-round start timestamp; new games
             # set their own timestamps when the start endpoint is called.
             conn.execute(text(
@@ -41,6 +44,12 @@ def run_migrations(engine):
                 "challenged_started_at = (SELECT started_at FROM duels WHERE duels.id = duel_rounds.duel_id) "
                 "WHERE round_number = 1 AND challenger_started_at IS NULL AND challenged_started_at IS NULL"
             ))
-        applied = conn.execute(text("SELECT version FROM schema_migrations WHERE version = :v"), {"v": MIGRATION_VERSION}).first()
+        applied = conn.execute(
+            text("SELECT version FROM schema_migrations WHERE version = :v"),
+            {"v": MIGRATION_VERSION},
+        ).first()
         if applied is None:
-            conn.execute(text("INSERT INTO schema_migrations(version) VALUES (:v)"), {"v": MIGRATION_VERSION})
+            conn.execute(
+                text("INSERT INTO schema_migrations(version) VALUES (:v)"),
+                {"v": MIGRATION_VERSION},
+            )
