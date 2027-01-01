@@ -3,7 +3,7 @@ services:
     image: mysql:8
     container_name: wp_mysql
     restart: always
-    mem_limit: 512m
+    mem_limit: 768m
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
