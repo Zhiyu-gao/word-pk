@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, Bot, Gauge, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen } from 'lucide-react';
+import { Zap, BookOpen, Trophy, Play, Star, Flame, Users, Swords, Bot, Gauge, MessageCircle, Search, Clock, XCircle, CheckCircle, SlidersHorizontal, Gift, NotebookPen, Target } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { friendApi, duelApi, vocabBookApi } from '../services/api';
 import type { ChallengeSettings, ChallengeSourceMode, User, VocabBook } from '../types';
@@ -437,10 +437,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
     <div className="min-h-screen py-3 md:py-8 px-3 md:px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-2 md:mb-8">
-          <h1 className="hidden md:block text-5xl font-bold text-white mb-4 drop-shadow-lg">
+          <h1 className="hidden md:block text-5xl font-bold tracking-tight text-white mb-4 drop-shadow-lg">
             🎮 单词大作战
           </h1>
-          <p className="text-white/90 text-xs md:text-lg">
+          <p className="text-white/90 text-xs md:text-lg text-pretty">
             测试你的词汇量，挑战更高分数！
           </p>
         </div>
@@ -449,7 +449,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="card mb-3 md:mb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5 md:gap-4">
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-base md:text-xl">
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full ring-4 ring-primary-100 flex items-center justify-center text-white text-base md:text-xl font-bold">
                   {user.nickname[0].toUpperCase()}
                 </div>
                 <div>
@@ -461,14 +461,14 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 <div className="text-center">
                   <div className="flex items-center gap-1">
                     <Star className="text-yellow-500" size={16} />
-                    <span className="font-bold text-base md:text-xl text-gray-800">{score || user.total_score}</span>
+                    <span className="font-bold text-base md:text-xl text-gray-800 tabular-nums">{score || user.total_score}</span>
                   </div>
                   <span className="text-[10px] md:text-xs text-gray-500">积分</span>
                 </div>
                 <div className="text-center">
                   <div className="flex items-center gap-1">
                     <Flame className="text-orange-500" size={16} />
-                    <span className="font-bold text-base md:text-xl text-gray-800">{combo || user.streak}</span>
+                    <span className="font-bold text-base md:text-xl text-gray-800 tabular-nums">{combo || user.streak}</span>
                   </div>
                   <span className="text-[10px] md:text-xs text-gray-500">连胜</span>
                 </div>
@@ -479,7 +479,10 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
         <div className="card mb-3 md:mb-6">
           <div className="mb-2 md:mb-4">
-            <h2 className="text-base md:text-xl font-bold text-gray-800">🎯 选择词库难度</h2>
+            <h2 className="flex items-center gap-1.5 text-base md:text-xl font-bold text-gray-800 text-balance">
+              <Target className="text-primary-500 shrink-0" size={20} aria-hidden="true" />
+              选择词库难度
+            </h2>
             <p className="hidden sm:block text-xs text-gray-500 mt-1">用于好友挑战和单人练习；排位赛与挑战 AI 的难度在各自页面单独选择。</p>
           </div>
           <div className="grid grid-cols-5 gap-1.5 sm:gap-3 mb-3 md:mb-5">
@@ -487,7 +490,8 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
               <button
                 key={level.id}
                 onClick={() => selectOfficialLevel(level.id)}
-                className={`p-2 sm:p-4 rounded-lg sm:rounded-xl transition-all duration-200 ${
+                aria-pressed={(selectedLevel ?? 1) === level.id}
+                className={`p-2 sm:p-4 rounded-lg sm:rounded-xl transition duration-200 ${
                   (selectedLevel ?? 1) === level.id
                     ? `${level.color} text-white sm:scale-105 shadow-md sm:shadow-lg`
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
@@ -539,46 +543,46 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-4 mb-3 md:mb-6">
           <button
             onClick={() => onNavigate('vocab-test')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Gauge className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📊 词汇量测试</h3>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">词汇量测试</h3>
               <p className="hidden sm:block text-gray-500 text-sm">几道题预测词汇量 · 生成专属难度词库</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('mistakes')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-rose-400 to-red-500 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <NotebookPen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📕 错题本</h3>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">错题本</h3>
               <p className="hidden sm:block text-gray-500 text-sm">收录错题 · AI 强化词库 · 拿去 PK</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('study')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <BookOpen className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">📚 学习模式</h3>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">学习模式</h3>
               <p className="hidden sm:block text-gray-500 text-sm">轻松背单词，掌握更多词汇</p>
             </div>
           </button>
 
           <button
             onClick={() => onNavigate('rewards')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Gift className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -591,7 +595,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('message-board')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-sky-400 to-sky-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <MessageCircle className="text-white w-5 h-5 sm:w-7 sm:h-7" />
@@ -604,13 +608,13 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
 
           <button
             onClick={() => onNavigate('ranking')}
-            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
+            className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:-translate-y-0.5 hover:shadow-xl transition duration-200"
           >
             <div className="w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0">
               <Trophy className="text-white w-5 h-5 sm:w-7 sm:h-7" />
             </div>
             <div className="text-left">
-              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">🏆 排行榜</h3>
+              <h3 className="font-bold text-[13px] sm:text-lg text-gray-800 leading-tight">排行榜</h3>
               <p className="hidden sm:block text-gray-500 text-sm">查看高手排名，挑战极限</p>
             </div>
           </button>
@@ -621,13 +625,14 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Users className="text-primary-500" size={20} />
-                <h2 className="text-base md:text-xl font-bold text-gray-800">👥 好友</h2>
+                <h2 className="text-base md:text-xl font-bold text-gray-800">好友</h2>
                 <span className="bg-primary-100 text-primary-600 text-xs px-2 py-1 rounded-full">
                   {friends.length}
                 </span>
               </div>
               <button
                 onClick={() => setShowSearch(!showSearch)}
+                aria-expanded={showSearch}
                 className="flex items-center gap-1 text-gray-500 hover:text-primary-500 transition-colors"
               >
                 <Search size={20} />
@@ -851,11 +856,11 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                             {friend.is_online ? '在线' : '离线'}
                           </span>
                         </div>
-                        <div className="text-xs text-gray-500">积分: {friend.total_score}</div>
+                        <div className="text-xs text-gray-500 tabular-nums">积分: {friend.total_score}</div>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <button className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-colors" title="聊天">
+                      <button className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-colors" title="聊天" aria-label={`和${friend.nickname}聊天`}>
                         <MessageCircle size={20} />
                       </button>
                       <button
@@ -887,7 +892,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         )}
 
         <div className="card mt-6">
-          <h2 className="text-base md:text-xl font-bold text-gray-800 mb-2 md:mb-4">🔥 游戏规则</h2>
+          <h2 className="text-base md:text-xl font-bold text-gray-800 mb-2 md:mb-4">玩法说明</h2>
           <div className="space-y-2 md:space-y-3 text-gray-600 text-xs md:text-base">
             <div className="flex items-start gap-3">
               <Zap className="text-primary-500 mt-1 flex-shrink-0" size={20} />
@@ -905,7 +910,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         </div>
       </div>
       {challengeTarget && (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4 overscroll-contain" role="dialog" aria-modal="true">
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
@@ -1018,7 +1023,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         </div>
       )}
       {incomingDuel && (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4">
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center px-4 overscroll-contain" role="dialog" aria-modal="true">
           <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">

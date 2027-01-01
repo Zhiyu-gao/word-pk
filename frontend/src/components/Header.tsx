@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   User,
   Trophy,
@@ -47,6 +47,19 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
   const isAdmin = user?.role === 'admin';
   const moreActive = showMore || !mobilePrimary.some(item => item.id === currentPage);
 
+  useEffect(() => {
+    if (!showMore) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMore(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [showMore]);
+
   const handleNavigate = (page: string) => {
     setShowMore(false);
     onNavigate(page);
@@ -80,6 +93,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                     onClick={logout}
                     className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                     title="退出登录"
+                    aria-label="退出登录"
                   >
                     <LogOut size={20} />
                   </button>
@@ -96,12 +110,13 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             </div>
           </div>
 
-          <nav className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          <nav aria-label="主导航" className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
                 title={item.label}
+                aria-current={currentPage === item.id ? 'page' : undefined}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
                   currentPage === item.id
                     ? 'bg-primary-100 text-primary-700'
@@ -116,6 +131,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
               <button
                 onClick={() => handleNavigate('admin-users')}
                 title="用户管理"
+                aria-current={currentPage === 'admin-users' ? 'page' : undefined}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200 whitespace-nowrap ${
                   currentPage === 'admin-users'
                     ? 'bg-yellow-100 text-yellow-700'
@@ -157,6 +173,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                   onClick={logout}
                   className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"
                   title="退出登录"
+                  aria-label="退出登录"
                 >
                   <LogOut size={18} />
                 </button>
@@ -175,7 +192,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
       </header>
 
       {/* 移动端：底部固定导航 */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+      <nav aria-label="底部导航" className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-5 h-[58px]">
           {mobilePrimary.map((item) => {
             const active = currentPage === item.id;
@@ -183,6 +200,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center gap-0.5 ${
                   active ? 'text-primary-600' : 'text-gray-500 active:text-primary-500'
                 }`}
@@ -194,6 +212,10 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           })}
           <button
             onClick={() => setShowMore(true)}
+            aria-label="打开全部功能"
+            aria-expanded={showMore}
+            aria-haspopup="dialog"
+            aria-controls="mobile-more-menu"
             className={`flex flex-col items-center justify-center gap-0.5 ${
               moreActive ? 'text-primary-600' : 'text-gray-500'
             }`}
@@ -207,11 +229,15 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
       {/* 移动端：全部功能网格，一次展示不横向滑动 */}
       {showMore && (
         <div
-          className="md:hidden fixed inset-0 z-[60] bg-black/40 flex items-end"
+          className="md:hidden fixed inset-0 z-[60] bg-black/40 flex items-end overscroll-contain"
           onClick={() => setShowMore(false)}
         >
           <div
-            className="w-full bg-white rounded-t-2xl p-4 pb-6 shadow-2xl"
+            id="mobile-more-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="全部功能"
+            className="w-full bg-white rounded-t-2xl p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
@@ -231,6 +257,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                   <button
                     key={item.id}
                     onClick={() => handleNavigate(item.id)}
+                    aria-current={active ? 'page' : undefined}
                     className={`flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center transition-colors ${
                       active
                         ? 'border-primary-300 bg-primary-50 text-primary-700'
@@ -245,6 +272,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
               {isAdmin && (
                 <button
                   onClick={() => handleNavigate('admin-users')}
+                  aria-current={currentPage === 'admin-users' ? 'page' : undefined}
                   className={`flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border text-center ${
                     currentPage === 'admin-users'
                       ? 'border-yellow-300 bg-yellow-50 text-yellow-700'

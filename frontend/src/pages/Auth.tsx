@@ -155,10 +155,13 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">昵称</label>
+              <label htmlFor="auth-nickname" className="block text-sm font-medium text-gray-700 mb-1">昵称</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                 <input
+                  id="auth-nickname"
+                  name="nickname"
+                  autoComplete="nickname"
                   type="text"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
@@ -170,12 +173,16 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="auth-account" className="block text-sm font-medium text-gray-700 mb-1">
               {mode === 'login' ? '账号/邮箱' : '邮箱（选填）'}
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
+                id="auth-account"
+                name="account"
+                autoComplete={mode === 'login' ? 'username' : 'email'}
+                spellCheck={false}
                 type={mode === 'login' ? 'text' : 'email'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -186,10 +193,13 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">密码</label>
+            <label htmlFor="auth-password" className="block text-sm font-medium text-gray-700 mb-1">密码</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
               <input
+                id="auth-password"
+                name="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -199,6 +209,8 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                aria-pressed={showPassword}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -207,7 +219,7 @@ const Auth: React.FC<AuthProps> = ({ onNavigate }) => {
           </div>
 
           {error && (
-            <div className="text-red-500 text-sm text-center bg-red-50 p-3 rounded-xl">
+            <div role="alert" className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-xl">
               {error}
             </div>
           )}

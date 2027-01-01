@@ -1,38 +1,73 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import Header from './components/Header';
 import Home from './pages/Home';
-import Battle from './pages/Battle';
-import Study from './pages/Study';
-import Ranking from './pages/Ranking';
-import Auth from './pages/Auth';
-import Profile from './pages/Profile';
-import AdminUsers from './pages/AdminUsers';
-import DuelBattle from './pages/DuelBattle';
-import AIBattle from './pages/AIBattle';
-import Ranked from './pages/Ranked';
-import ChallengeAI from './pages/ChallengeAI';
-import VocabTest from './pages/VocabTest';
-import AIChallenge from './pages/AIChallenge';
-import Mistakes from './pages/Mistakes';
-import VocabBooks from './pages/VocabBooks';
-import Rewards from './pages/Rewards';
-import MessageBoard from './pages/MessageBoard';
 import { CheckCircle } from 'lucide-react';
+
+const Battle = lazy(() => import('./pages/Battle'));
+const Study = lazy(() => import('./pages/Study'));
+const Ranking = lazy(() => import('./pages/Ranking'));
+const Auth = lazy(() => import('./pages/Auth'));
+const Profile = lazy(() => import('./pages/Profile'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
+const DuelBattle = lazy(() => import('./pages/DuelBattle'));
+const AIBattle = lazy(() => import('./pages/AIBattle'));
+const Ranked = lazy(() => import('./pages/Ranked'));
+const ChallengeAI = lazy(() => import('./pages/ChallengeAI'));
+const VocabTest = lazy(() => import('./pages/VocabTest'));
+const AIChallenge = lazy(() => import('./pages/AIChallenge'));
+const Mistakes = lazy(() => import('./pages/Mistakes'));
+const VocabBooks = lazy(() => import('./pages/VocabBooks'));
+const Rewards = lazy(() => import('./pages/Rewards'));
+const MessageBoard = lazy(() => import('./pages/MessageBoard'));
 
 type PageType = 'home' | 'battle' | 'duel-battle' | 'ai-battle' | 'ai-challenge' | 'ranked' | 'challenge-ai' | 'vocab-test' | 'mistakes' | 'study' | 'vocab-books' | 'rewards' | 'message-board' | 'ranking' | 'login' | 'profile' | 'admin-users';
 
+// 可写入 URL 的页面；答题中的 battle 页面依赖内存状态，刷新后回到首页更安全
+const PERSISTED_PAGES = new Set<PageType>([
+  'home', 'ai-challenge', 'ranked', 'challenge-ai', 'vocab-test', 'mistakes',
+  'study', 'vocab-books', 'rewards', 'message-board', 'ranking', 'login',
+  'profile', 'admin-users',
+]);
+
+const pageFromHash = (): PageType => {
+  const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+  return PERSISTED_PAGES.has(hash as PageType) ? (hash as PageType) : 'home';
+};
+
+const PageFallback = () => (
+  <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 py-16 text-white/90" role="status" aria-live="polite">
+    <div className="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+    <span className="text-sm">加载中…</span>
+  </div>
+);
+
 function AppContent() {
-  const [currentPage, setCurrentPage] = useState<PageType>('home');
+  const [currentPage, setCurrentPage] = useState<PageType>(() => pageFromHash());
   const { user, notification, setNotification, setUser } = useGame();
 
   const userId = user?.id;
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentPage(pageFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
 
   useEffect(() => {
     const handleAuthExpired = () => {
       setUser(null);
       setNotification('登录已过期，请重新登录');
       setCurrentPage('login');
+      if (window.location.hash !== '#/login') {
+        window.location.hash = '#/login';
+      }
     };
 
     window.addEventListener('auth-expired', handleAuthExpired);
@@ -87,7 +122,14 @@ function AppContent() {
   }, [userId, setNotification]);
 
   const handleNavigate = (page: string) => {
-    setCurrentPage(page as PageType);
+    const nextPage = page as PageType;
+    setCurrentPage(nextPage);
+    if (PERSISTED_PAGES.has(nextPage)) {
+      const targetHash = nextPage === 'home' ? '#/' : `#/${nextPage}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
   };
 
   const renderPage = () => {
@@ -134,15 +176,35 @@ function AppContent() {
   const showHeader = !['battle', 'duel-battle', 'ai-battle', 'login'].includes(currentPage);
 
   return (
-    <div className={showHeader ? 'min-h-screen pb-[66px] md:pb-0' : 'min-h-screen'}>
+    <div className={showHeader ? 'min-h-screen pb-[calc(66px+env(safe-area-inset-bottom))] md:pb-0' : 'min-h-screen'}>
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg"
+      >
+        跳到主要内容
+      </a>
       {showHeader && <Header currentPage={currentPage} onNavigate={handleNavigate} />}
-      {renderPage()}
-      {notification && (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 z-[70] text-sm md:text-base">
-          <CheckCircle size={18} />
-          {notification}
-        </div>
-      )}
+      <main id="main-content" tabIndex={-1}>
+        <Suspense fallback={<PageFallback />}>
+          {renderPage()}
+        </Suspense>
+      </main>
+      <div
+        role="status"
+        aria-live="polite"
+        className={notification ? 'fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-green-600 text-white px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 z-[70] text-sm md:text-base' : 'sr-only'}
+      >
+        {notification && (
+          <>
+            <CheckCircle size={18} aria-hidden="true" />
+            {notification}
+          </>
+        )}
+      </div>
     </div>
   );
 }
