@@ -504,21 +504,21 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <button
               onClick={() => onNavigate('ranked')}
-              className="col-span-2 py-3 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-1.5 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 md:hover:scale-[1.02] shadow-lg"
+              className="col-span-2 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-1.5 transition-all duration-200 bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 md:hover:scale-[1.02] shadow-lg"
             >
               <Swords size={19} />
               <span>开始排位赛</span>
             </button>
             <button
               onClick={() => onNavigate('challenge-ai')}
-              className="col-span-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
             >
               <Bot size={18} />
               <span>挑战 AI</span>
             </button>
             <button
               onClick={() => onNavigate('ai-challenge')}
-              className="col-span-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
+              className="col-span-1 sm:flex-1 py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg flex items-center justify-center gap-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white active:opacity-90 md:hover:opacity-95 transition-all duration-200 shadow-lg"
             >
               <Trophy size={18} />
               <span>单词闯关</span>
@@ -536,7 +536,7 @@ const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4 mb-3 md:mb-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-4 mb-3 md:mb-6">
           <button
             onClick={() => onNavigate('vocab-test')}
             className="card flex items-center gap-2.5 sm:gap-4 p-3 sm:p-6 hover:shadow-2xl transition-all duration-200 md:hover:scale-[1.02]"
